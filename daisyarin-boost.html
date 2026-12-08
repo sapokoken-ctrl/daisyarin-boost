@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>大車輪ブースト 〜回転＆飛距離で突き抜けろ！〜</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Orbitron:wght@700;900&display=swap');
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-war {
+      font-family: 'Orbitron', 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    .toy-btn-red {
+      background: linear-gradient(180deg, #ff6b5b 0%, #e11d48 65%, #9f1239 100%);
+      box-shadow: 0 7px 0 #881337, 0 12px 24px rgba(225, 29, 72, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      border: 2px solid #fda4af;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+    }
+
+    .toy-btn-red:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #881337, 0 4px 10px rgba(225, 29, 72, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    }
+
+    .toy-btn-red:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .toy-btn-yellow {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 70%, #a16207 100%);
+      box-shadow: 0 5px 0 #713f12, 0 8px 18px rgba(234, 179, 8, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      border: 2px solid #fef08a;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .toy-btn-yellow:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #713f12, 0 3px 8px rgba(234, 179, 8, 0.3);
+    }
+
+    .toy-btn-yellow:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @keyframes cutinSlide {
+      0% { transform: translateX(-110%) skewX(-12deg); opacity: 0; }
+      18% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      82% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      100% { transform: translateX(110%) skewX(-12deg); opacity: 0; }
+    }
+
+    .cutin-active {
+      animation: cutinSlide 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes scorePop {
+      0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+      30% { transform: scale(1.12) translateY(0); opacity: 1; }
+      80% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(0.95) translateY(-10px); opacity: 0; }
+    }
+
+    .score-pop-active {
+      animation: scorePop 1.45s ease-out forwards;
+    }
+
+    @keyframes panelEnter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-enter {
+      animation: panelEnter 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-2 sm:p-4">
+
+  <div class="w-full max-w-2xl bg-slate-900/95 border-2 border-blue-500/40 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md">
+
+    <!-- ヘッダー -->
+    <header class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 border-b border-blue-500/30 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 text-white font-war font-black text-[10px] sm:text-xs tracking-wider shrink-0">
+          WHEEL BOOST
+        </span>
+        <h1 class="font-black text-sm sm:text-base text-white truncate">
+          大車輪ブースト <span class="text-amber-300 text-xs sm:text-sm">〜回転＆飛距離で突き抜けろ！〜</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="muteBtn" type="button" aria-label="サウンド切替"
+          class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-bold text-slate-100 transition cursor-pointer">
+          🔊 音ON
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. メインゲームプレイ画面 -->
+    <section id="playPanel" class="p-3 sm:p-4 space-y-3 panel-enter">
+      <!-- ステータスバー -->
+      <div class="grid grid-cols-4 gap-2 bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2.5 text-center">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-400">試技ラウンド</div>
+          <div id="hudRound" class="font-war font-black text-xs sm:text-sm text-sky-300">第1試技 1/3</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-400">現在の回転数</div>
+          <div id="hudRotations" class="font-war font-black text-xs sm:text-sm text-amber-300">0.0 回転</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-400">今回得点</div>
+          <div id="hudLastScore" class="font-war font-black text-xs sm:text-sm text-emerald-300">--.-</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-400">合計 / ベスト</div>
+          <div id="hudTotalBest" class="font-war font-black text-xs sm:text-sm text-white">0.0 / 0.0</div>
+        </div>
+      </div>
+
+      <!-- ニックネーム入力＆オンラインランキング表示 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/75 border border-blue-400/25 rounded-2xl p-2.5">
+        <div class="space-y-1">
+          <label for="nicknameInput" class="block text-[11px] font-bold text-sky-200">
+            🏷️ ニックネーム / ランキング名（空欄なら自動生成）
+          </label>
+          <div class="flex gap-1.5">
+            <input id="nicknameInput" type="text" maxlength="16" placeholder="空欄なら自動でニックネーム決定！"
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white placeholder:text-slate-500" />
+            <button id="randomNickBtn" type="button" title="ランダムなニックネームをセット"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer">
+              🎲 命名
+            </button>
+          </div>
+          <div id="resolvedNicknamePreview" class="text-[11px] text-amber-300 font-bold">
+            使用名: 自動生成
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-sky-300">🌐 オンラインランキング</span>
+            <button id="refreshRankingBtn" type="button"
+              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">
+              更新
+            </button>
+          </div>
+          <div id="playRankingList" class="space-y-1 text-[11px] text-slate-300 my-1">
+            <div class="text-slate-400">ランキングを読み込み中…</div>
+          </div>
+          <div id="onlineSyncStatus" class="text-[10px] text-slate-400 truncate">待機中</div>
+        </div>
+      </div>
+
+      <!-- キャンバス＆演出オーバーレイ領域 -->
+      <div id="arenaContainer" class="relative w-full h-[330px] sm:h-[390px] rounded-2xl overflow-hidden border-2 border-blue-400/40 bg-slate-950 shadow-inner">
+        <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+        <!-- 状態ガイドバッジ -->
+        <div id="phaseGuideBadge"
+          class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/50 text-amber-200 text-xs font-bold backdrop-blur-sm pointer-events-none">
+          待機中：赤いボタンを押して大車輪スタート！
+        </div>
+
+        <!-- 技・連続ボーナス表示 -->
+        <div id="comboBadge"
+          class="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/80 border border-sky-400/40 text-sky-200 text-xs font-bold backdrop-blur-sm pointer-events-none">
+          連続成功 0
+        </div>
+
+        <!-- カットイン演出バナー -->
+        <div id="cutinOverlay" class="hidden absolute inset-x-0 top-1/3 pointer-events-none flex justify-center z-20">
+          <div id="cutinBanner"
+            class="px-6 py-2 bg-gradient-to-r from-red-600/95 via-amber-500/95 to-red-600/95 border-y-2 border-yellow-200 shadow-2xl">
+            <span id="cutinText" class="font-black text-base sm:text-xl text-white tracking-wider drop-shadow">
+              大車輪回転開始！！
+            </span>
+          </div>
+        </div>
+
+        <!-- 着地判定・得点ポップアップ -->
+        <div id="scorePopupOverlay" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-30">
+          <div id="scorePopupBox"
+            class="px-6 py-3.5 rounded-3xl bg-slate-950/90 border-2 border-amber-400 text-center shadow-2xl">
+            <div id="scorePopupRank" class="text-xs sm:text-sm font-black text-amber-300 tracking-widest">PERFECT LANDING!</div>
+            <div id="scorePopupNum" class="font-war font-black text-3xl sm:text-5xl text-white my-0.5">10.0 点</div>
+            <div id="scorePopupDetail" class="text-xs font-bold text-emerald-300">大車輪 3回転 ＋ 中央10点ゾーン着地！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本体台座風コントローラー領域 -->
+      <div class="bg-gradient-to-b from-blue-900/70 to-blue-950/95 border-2 border-blue-500/40 rounded-3xl p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-col items-center gap-2.5">
+          <!-- メイン赤ボタン -->
+          <button id="mainActionBtn" type="button"
+            class="w-full sm:w-4/5 py-3.5 sm:py-4 px-6 rounded-2xl toy-btn-red font-black text-base sm:text-lg text-white tracking-wider cursor-pointer">
+            🔴 赤ボタンで大車輪スタート！
+          </button>
+
+          <div class="w-full sm:w-4/5 flex gap-2">
+            <!-- 回転加速／空中ひねりブーストボタン -->
+            <button id="boostBtn" type="button"
+              class="flex-1 py-2.5 px-4 rounded-2xl toy-btn-yellow font-black text-xs sm:text-sm text-slate-950 tracking-wide cursor-pointer">
+              🟡 回転加速・ひねりブースト！
+            </button>
+          </div>
+        </div>
+
+        <p id="controlHintText" class="text-center text-[11px] sm:text-xs text-blue-200/85">
+          ① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転を溜めて、赤ボタンで放して着地マットへ！（場外は0点）
+        </p>
+        <!-- 回転数・飛距離ボーナス目安バー -->
+        <div id="bonusGuideBar"
+          class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/75 border border-blue-400/25 text-[11px] text-slate-200">
+          <span id="liveTurnBonus" class="font-bold text-amber-300">🌀 回転ボーナス: +0.0pt</span>
+          <span id="liveDistBonus" class="font-bold text-emerald-300">🎯 飛距離/中央精度: 待機中</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. リザルト画面 -->
+    <section id="resultPanel" class="hidden p-4 sm:p-6 space-y-4 panel-enter text-center">
+      <div class="space-y-1">
+        <div id="resultMedalBadge"
+          class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 font-black text-xs">
+          🏅 大車輪マスター級！
+        </div>
+        <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-black text-white">
+          見事な着地！演技終了！
+        </h2>
+        <p id="resultSubText" class="text-xs sm:text-sm text-slate-300">
+          全3回試技の最終結果
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5">
+        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-[11px] text-slate-400">合計スコア</div>
+          <div id="resTotalScore" class="font-war font-black text-xl sm:text-2xl text-amber-300">0.0</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-[11px] text-slate-400">最高単発得点</div>
+          <div id="resBestScore" class="font-war font-black text-xl sm:text-2xl text-emerald-300">0.0</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-[11px] text-slate-400">最大回転数</div>
+          <div id="resMaxTurns" class="font-war font-black text-xl sm:text-2xl text-sky-300">0.0回転</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 text-left space-y-1.5">
+        <div class="text-xs font-bold text-slate-400">試技ログ</div>
+        <div id="attemptHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- オンラインランキング -->
+      <div class="bg-slate-950/80 border border-blue-500/30 rounded-2xl p-3 text-left space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-sky-300">🌐 オンラインランキング（TOP 3）</div>
+          <div id="onlineRankStatus" class="text-[11px] text-slate-400">待機中</div>
+        </div>
+        <div id="onlineRankingList" class="space-y-1 max-h-40 overflow-y-auto pr-1 text-xs text-slate-200">
+          <div class="text-slate-400 text-[11px]">結果集計後にランキングを取得します。</div>
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button id="retryBtn" type="button"
+          class="w-full py-3.5 rounded-2xl toy-btn-red font-black text-base text-white cursor-pointer">
+          もう一度挑戦する
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const BEST_SAVE_KEY = "wheel_boost_best_v1";
+    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramGasUrl = (urlParams.get("gas_url") || "").trim();
+    const PLAY_COUNT_WEBHOOK_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
+    const ONLINE_RANKING_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
+
+    function loadSavedBest() {
+      try {
+        const raw = localStorage.getItem(BEST_SAVE_KEY);
+        const val = Number(raw);
+        return Number.isFinite(val) && val >= 0 ? val : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function saveBestScore(score) {
+      try {
+        const num = Number(score);
+        if (!Number.isFinite(num) || num < 0) return;
+        const prev = loadSavedBest();
+        if (num > prev) {
+          localStorage.setItem(BEST_SAVE_KEY, String(Math.round(num * 10) / 10));
+        }
+      } catch (_) {}
+    }
+
+    const AUTO_NICKNAME_PREFIXES = [
+      "大車輪", "鉄棒", "ぐるぐる", "超高速", "宙返り", "電光", "ひねり", "逆立ち"
+    ];
+    const AUTO_NICKNAME_SUFFIXES = [
+      "カモメ", "キツネ", "パンダ", "ライオン", "フクロウ", "タカ", "イルカ", "ウサギ"
+    ];
+
+    let sessionAutoNickname = "";
+    let matchPlayCountSent = false;
+
+    function generateRandomNickname() {
+      const p = AUTO_NICKNAME_PREFIXES[Math.floor(Math.random() * AUTO_NICKNAME_PREFIXES.length)];
+      const s = AUTO_NICKNAME_SUFFIXES[Math.floor(Math.random() * AUTO_NICKNAME_SUFFIXES.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      return `${p}${s}${num}`;
+    }
+
+    function getActiveNickname() {
+      const inputEl = $("nicknameInput");
+      const raw = inputEl ? inputEl.value.trim() : "";
+      if (raw.length > 0) {
+        return raw.slice(0, 16);
+      }
+      if (!sessionAutoNickname) {
+        sessionAutoNickname = generateRandomNickname();
+      }
+      return sessionAutoNickname;
+    }
+
+    function refreshNicknamePreview() {
+      const previewEl = $("resolvedNicknamePreview");
+      const inputEl = $("nicknameInput");
+      if (!previewEl) return;
+      const raw = inputEl ? inputEl.value.trim() : "";
+      if (raw.length > 0) {
+        previewEl.textContent = `使用名: ${raw.slice(0, 16)}`;
+      } else {
+        if (!sessionAutoNickname) {
+          sessionAutoNickname = generateRandomNickname();
+        }
+        previewEl.textContent = `使用名: ${sessionAutoNickname}（自動）`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderPlayRanking(entries, emptyMsg) {
+      const playList = $("playRankingList");
+      if (!playList) return;
+      if (!Array.isArray(entries) || entries.length === 0) {
+        playList.innerHTML = `<div class="text-slate-400 text-[11px]">${escapeHtml(emptyMsg)}</div>`;
+        return;
+      }
+      playList.innerHTML = entries.slice(0, 3).map((item, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const sc = Number(item.score || 0).toFixed(1);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-950/75 px-2 py-0.5 rounded-lg">
+            <span class="truncate"><strong class="text-amber-300 mr-1">${medal}</strong>${escapeHtml(item.nickname || "大車輪チャレンジャー")}</span>
+            <span class="font-war font-bold text-emerald-300 shrink-0">${sc}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchPlayRanking() {
+      const statusEl = $("onlineSyncStatus");
+      const endpoint = ONLINE_RANKING_URL || PLAY_COUNT_WEBHOOK_URL;
+      if (!endpoint) {
+        renderPlayRanking([], "GAS URL未設定");
+        if (statusEl) statusEl.textContent = "ローカル表示";
+        return;
+      }
+      if (statusEl) statusEl.textContent = "ランキング取得中...";
+      try {
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}action=ranking&_t=${Date.now()}`, { method: "GET" });
+        const data = await res.json();
+        const entries = data && Array.isArray(data.entries) ? data.entries.slice(0, 3) : [];
+        renderPlayRanking(entries, "まだオンライン記録がありません");
+        if (statusEl) statusEl.textContent = "最新ランキング取得済み";
+      } catch (_) {
+        renderPlayRanking([], "ランキングに接続できませんでした");
+        if (statusEl) statusEl.textContent = "オフライン / 接続不可";
+      }
+    }
+
+    function sendPlayStartCountOnce() {
+      if (matchPlayCountSent || !PLAY_COUNT_WEBHOOK_URL) return;
+      matchPlayCountSent = true;
+      try {
+        fetch(PLAY_COUNT_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "play_started",
+            game: "wheel_boost",
+            nickname: getActiveNickname(),
+            timestamp: new Date().toISOString()
+          })
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function submitAndFetchOnlineRanking(finalScore, maxTurns) {
+      const statusEl = $("onlineRankStatus");
+      const listEl = $("onlineRankingList");
+      const endpoint = ONLINE_RANKING_URL || PLAY_COUNT_WEBHOOK_URL;
+      const nickname = getActiveNickname();
+
+      if (!endpoint) {
+        if (statusEl) statusEl.textContent = "未設定（ローカル表示）";
+        if (listEl) {
+          listEl.innerHTML = `
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+              <span class="font-bold text-amber-300">1. ${escapeHtml(nickname)}（今回）</span>
+              <span class="font-war font-black text-white">${finalScore.toFixed(1)} pt</span>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "送信・更新中...";
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "match_finished",
+            game: "wheel_boost",
+            nickname,
+            score: Math.round(finalScore * 10) / 10,
+            maxTurns: Math.round(maxTurns * 10) / 10,
+            timestamp: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+
+      try {
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}action=ranking&_t=${Date.now()}`, { method: "GET" });
+        const data = await res.json();
+        const entries = Array.isArray(data.entries) ? data.entries : [];
+        if (entries.length > 0 && listEl) {
+          const top3 = entries.slice(0, 3);
+          listEl.innerHTML = top3.map((entry, idx) => {
+            const name = escapeHtml(String(entry.nickname || "チャレンジャー").slice(0, 16));
+            const sc = Number(entry.score);
+            const scoreStr = Number.isFinite(sc) ? sc.toFixed(1) : "0.0";
+            return `
+              <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
+                <span class="font-bold ${idx === 0 ? "text-amber-300" : "text-slate-200"}">${idx + 1}. ${name}</span>
+                <span class="font-war font-black text-emerald-300">${scoreStr} pt</span>
+              </div>
+            `;
+          }).join("");
+          renderPlayRanking(top3, "まだオンライン記録がありません");
+          if (statusEl) statusEl.textContent = "更新完了";
+        } else {
+          if (statusEl) statusEl.textContent = "記録反映待ち";
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = "取得待機";
+      }
+    }
+
+    const GAME_CONFIG = {
+      name: "3回勝負",
+      maxRounds: 3,
+      speedScale: 1.05,
+      roundLabels: ["第1試技", "第2試技", "最終試技"]
+    };
+
+    const SPIN_CONFIG = {
+      initialOmega: 8.4,
+      baseDrive: 8.2,
+      minOmega: 6.0,
+      maxOmega: 25.0,
+      boostStep: 3.1,
+      airBoostSpin: Math.PI * 2.8,
+      turnBonusRate: 1.05,
+      minSpinLimit: 30,
+      maxSpinLimit: 50
+    };
+
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+
+      unlock() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_) {
+          return null;
+        }
+      },
+
+      playTone(freq, duration = 0.09, type = "triangle", gainPeak = 0.08, delay = 0) {
+        const ctx = this.unlock();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      },
+
+      buttonPress(isYellow = false) {
+        if (isYellow) {
+          this.playTone(620, 0.07, "square", 0.06, 0);
+          this.playTone(880, 0.09, "triangle", 0.07, 0.04);
+        } else {
+          this.playTone(320, 0.06, "square", 0.07, 0);
+          this.playTone(480, 0.08, "triangle", 0.07, 0.03);
+        }
+      },
+
+      whoosh(turnCount = 1) {
+        const base = Math.min(760, 260 + turnCount * 55);
+        this.playTone(base, 0.11, "sine", 0.06, 0);
+      },
+
+      release() {
+        this.playTone(523.25, 0.08, "triangle", 0.08, 0);
+        this.playTone(783.99, 0.12, "triangle", 0.08, 0.05);
+      },
+
+      landSuccess(isPerfect) {
+        if (isPerfect) {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            this.playTone(f, 0.16, "triangle", 0.09, idx * 0.07);
+          });
+        } else {
+          this.playTone(440, 0.1, "triangle", 0.08, 0);
+          this.playTone(659.25, 0.14, "triangle", 0.08, 0.07);
+        }
+      },
+
+      landFail() {
+        this.playTone(210, 0.16, "sawtooth", 0.07, 0);
+        this.playTone(155, 0.24, "sawtooth", 0.07, 0.12);
+      },
+
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          this.playTone(f, 0.18, "triangle", 0.09, idx * 0.09);
+        });
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let viewW = 600;
+    let viewH = 360;
+
+    const cameraState = {
+      offsetY: 0,
+      zoom: 1.0,
+      altitudeMeters: 0,
+      offTop: false
+    };
+
+    function resizeCanvas() {
+      const container = $("arenaContainer");
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      viewW = Math.max(280, Math.floor(rect.width));
+      viewH = Math.max(240, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getRigGeometry() {
+      const centerX = viewW * 0.5;
+      const barY = Math.round(viewH * 0.30);
+      const pillarSpan = Math.min(260, Math.max(180, viewW * 0.44));
+      const leftPillarX = centerX - pillarSpan * 0.5;
+      const rightPillarX = centerX + pillarSpan * 0.5;
+      const matY = Math.round(viewH * 0.78);
+      const matWidth = Math.min(360, Math.max(240, viewW * 0.62));
+      const armRadius = Math.min(62, Math.max(44, viewH * 0.16));
+
+      return {
+        centerX,
+        barY,
+        pillarSpan,
+        leftPillarX,
+        rightPillarX,
+        matY,
+        matWidth,
+        armRadius
+      };
+    }
+
+    function getGymnastCenterOnBar(g, angle) {
+      const x = g.centerX + Math.sin(angle) * g.armRadius;
+      const y = g.barY - Math.cos(angle) * g.armRadius;
+      return { x, y };
+    }
+
+    const game = {
+      round: 1,
+      totalScore: 0,
+      bestScore: 0,
+      maxRotations: 0,
+      lastScoreText: "--.-",
+      streak: 0,
+      attempts: [],
+      phase: "ready",
+      phaseTimer: 0,
+      angle: Math.PI,
+      omega: 0,
+      accumulatedAngle: 0,
+      completedTurns: 0,
+      boostCount: 0,
+      boostUsedThisJump: false,
+      spinLimit: 40.0,
+      worldX: 0,
+      worldY: 0,
+      releaseX: 0,
+      peakRisePx: 0,
+      vx: 0,
+      vy: 0,
+      airAngle: 0,
+      airSpinRate: 0,
+      airTurns: 0,
+      landingMarker: null,
+      shakeTimer: 0
+    };
+
+    function showPanel(panelId) {
+      ["playPanel", "resultPanel"].forEach((id) => {
+        const el = $(id);
+        if (el) el.classList.toggle("hidden", id !== panelId);
+      });
+      if (panelId === "playPanel") {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          if (game.phase === "ready") {
+            const g = getRigGeometry();
+            const center = getGymnastCenterOnBar(g, game.angle);
+            game.worldX = center.x;
+            game.worldY = center.y;
+          }
+          drawScene();
+        });
+      }
+    }
+
+    function startNewMatch() {
+      game.round = 1;
+      game.totalScore = 0;
+      game.bestScore = 0;
+      game.maxRotations = 0;
+      game.lastScoreText = "--.-";
+      game.streak = 0;
+      game.attempts = [];
+      game.landingMarker = null;
+      game.shakeTimer = 0;
+      matchPlayCountSent = false;
+      cameraState.offsetY = 0;
+      cameraState.zoom = 1.0;
+      cameraState.altitudeMeters = 0;
+      cameraState.offTop = false;
+
+      refreshNicknamePreview();
+      sendPlayStartCountOnce();
+      showPanel("playPanel");
+      resizeCanvas();
+      resetGymnastToBar();
+    }
+
+    function triggerCutIn(text, accentColor = "from-red-600/95 via-amber-500/95 to-red-600/95") {
+      const overlay = $("cutinOverlay");
+      const banner = $("cutinBanner");
+      const label = $("cutinText");
+      if (!overlay || !banner || !label) return;
+
+      label.textContent = text;
+      banner.className = `px-6 py-2 bg-gradient-to-r ${accentColor} border-y-2 border-yellow-200 shadow-2xl cutin-active`;
+      overlay.classList.remove("hidden");
+      clearTimeout(overlay._hideTimer);
+      overlay._hideTimer = setTimeout(() => {
+        overlay.classList.add("hidden");
+      }, 1350);
+    }
+
+    function triggerScorePopup(rankText, scoreText, detailText, isPerfect, isFail) {
+      const overlay = $("scorePopupOverlay");
+      const box = $("scorePopupBox");
+      if (!overlay || !box) return;
+
+      $("scorePopupRank").textContent = rankText;
+      $("scorePopupRank").className = isFail
+        ? "text-xs sm:text-sm font-black text-rose-400 tracking-widest"
+        : isPerfect
+          ? "text-xs sm:text-sm font-black text-amber-300 tracking-widest"
+          : "text-xs sm:text-sm font-black text-sky-300 tracking-widest";
+
+      $("scorePopupNum").textContent = scoreText;
+      $("scorePopupDetail").textContent = detailText;
+      box.className = `px-6 py-3.5 rounded-3xl bg-slate-950/90 border-2 ${
+        isFail ? "border-rose-500" : isPerfect ? "border-amber-400" : "border-sky-400"
+      } text-center shadow-2xl score-pop-active`;
+
+      overlay.classList.remove("hidden");
+      clearTimeout(overlay._hideTimer);
+      overlay._hideTimer = setTimeout(() => {
+        overlay.classList.add("hidden");
+      }, 1450);
+    }
+
+    function resetGymnastToBar() {
+      const g = getRigGeometry();
+      game.phase = "ready";
+      game.phaseTimer = 0;
+      game.angle = Math.PI;
+      game.omega = 0;
+      game.accumulatedAngle = 0;
+      game.completedTurns = 0;
+      game.boostCount = 0;
+      game.boostUsedThisJump = false;
+      game.spinLimit = Math.round((SPIN_CONFIG.minSpinLimit + Math.random() * (SPIN_CONFIG.maxSpinLimit - SPIN_CONFIG.minSpinLimit)) * 10) / 10;
+
+      const center = getGymnastCenterOnBar(g, game.angle);
+      game.worldX = center.x;
+      game.worldY = center.y;
+      game.vx = 0;
+      game.vy = 0;
+      game.airAngle = 0;
+      game.airSpinRate = 0;
+      game.airTurns = 0;
+      game.releaseX = center.x;
+      game.peakRisePx = 0;
+      cameraState.offsetY = 0;
+
+      cameraState.zoom = 1.0;
+      cameraState.altitudeMeters = 0;
+      cameraState.offTop = false;
+
+      updateHUD();
+      updateControlsUI();
+      drawScene();
+    }
+
+    function updateControlsUI() {
+      const mainBtn = $("mainActionBtn");
+      const boostBtn = $("boostBtn");
+      const guide = $("phaseGuideBadge");
+      const hint = $("controlHintText");
+      if (!mainBtn || !boostBtn || !guide || !hint) return;
+
+      if (game.phase === "ready") {
+        mainBtn.disabled = false;
+        mainBtn.textContent = "🔴 赤ボタンで大車輪スタート！";
+        boostBtn.disabled = true;
+        guide.textContent = "待機中：赤いボタンを押して大車輪スタート！";
+        hint.textContent = "① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転加速 → ③ 赤ボタンで放して着地マットへ！（場外は0点）";
+      } else if (game.phase === "swinging") {
+        mainBtn.disabled = false;
+        mainBtn.textContent = "🔴 赤ボタンで手を離す（放出）！";
+        boostBtn.disabled = false;
+        boostBtn.textContent = "🟡 回転加速ブースト！（連打OK）";
+        guide.textContent = "回転中：黄色ボタンで回転加速！狙いのタイミングで赤ボタンを離せ！";
+        hint.textContent = "回転が速いほど飛距離＆回転ボーナスがアップ！マットを狙って放そう（場外は0点）";
+      } else if (game.phase === "airborne") {
+        mainBtn.disabled = true;
+        mainBtn.textContent = "空中飛行中…着地マットを狙え！";
+        boostBtn.disabled = game.boostUsedThisJump;
+        boostBtn.textContent = game.boostUsedThisJump ? "🟡 ひねり使用済み" : "🟡 空中ひねりブースト！";
+        guide.textContent = "飛行中：空中ひねり＆着地ゾーンへ誘導せよ！";
+        hint.textContent = "着地マットの枠外（場外）に落ちると 0.0点 になります！";
+      } else {
+        mainBtn.disabled = true;
+        mainBtn.textContent = "着地判定中…";
+        boostBtn.disabled = true;
+        guide.textContent = "着地判定中…次の試技へ準備中";
+      }
+    }
+
+    function updateHUD() {
+      const roundTitle = GAME_CONFIG.roundLabels[game.round - 1] || `第${game.round}試技`;
+      const roundLabel = `${roundTitle} ${Math.min(game.round, GAME_CONFIG.maxRounds)}/${GAME_CONFIG.maxRounds}`;
+
+      $("hudRound").textContent = roundLabel;
+
+      const activeTurns = game.accumulatedAngle / (Math.PI * 2);
+      $("hudRotations").textContent = `${activeTurns.toFixed(1)} 回転`;
+      $("hudLastScore").textContent = game.lastScoreText;
+      $("hudTotalBest").textContent = `${game.totalScore.toFixed(1)} / ${game.bestScore.toFixed(1)}`;
+      $("comboBadge").textContent = `連続成功 ${game.streak}`;
+
+      const g = getRigGeometry();
+      const roundedActiveTurns = Math.round(activeTurns * 10) / 10;
+      const previewTurnBonus = Math.round(roundedActiveTurns * SPIN_CONFIG.turnBonusRate * 10) / 10;
+      $("liveTurnBonus").textContent = `🌀 回転ボーナス: +${previewTurnBonus.toFixed(1)}pt（${roundedActiveTurns.toFixed(1)}回転）`;
+
+      if (game.phase === "airborne") {
+        const peakMeters = Math.round((game.peakRisePx / 28) * 10) / 10;
+        const distFromCenter = Math.abs(game.worldX - g.centerX);
+        const accuracyRatio = Math.max(0, Math.min(1, 1 - distFromCenter / (g.matWidth * 0.5)));
+        const estPeakPt = Math.min(6.0, Math.round((game.peakRisePx / 135) * 3.2 * 10) / 10);
+        $("liveDistBonus").textContent = `🎯 最高到達 +${peakMeters.toFixed(1)}m (+${estPeakPt.toFixed(1)}pt) ／ 中央度 ${Math.round(accuracyRatio * 100)}%`;
+      } else if (game.phase === "swinging") {
+        const speedMult = (game.omega / SPIN_CONFIG.initialOmega).toFixed(1);
+        $("liveDistBonus").textContent = `🚀 回転勢い ${speedMult}x → 高く打ち上げて中央狙い！`;
+      } else {
+        $("liveDistBonus").textContent = `🎯 場外着地は絶対 0.0pt ／ 最高到達点が高いほど高得点`;
+      }
+    }
+
+    function handleMainAction() {
+      SoundEngine.unlock();
+      if (game.phase === "ready") {
+        const diffBoost = 1 + (game.round - 1) * 0.06;
+        game.phase = "swinging";
+        game.accumulatedAngle = 0;
+        game.completedTurns = 0;
+        game.boostUsedThisJump = false;
+        game.omega = SPIN_CONFIG.initialOmega * GAME_CONFIG.speedScale * diffBoost;
+        SoundEngine.buttonPress(false);
+        triggerCutIn("大車輪スタート！回転を溜めろ！");
+        updateControlsUI();
+      } else if (game.phase === "swinging") {
+        releaseFromBar();
+      }
+    }
+
+    function handleBoostAction() {
+      SoundEngine.unlock();
+      if (game.phase === "swinging") {
+        game.omega = Math.min(SPIN_CONFIG.maxOmega, game.omega + SPIN_CONFIG.boostStep);
+        SoundEngine.buttonPress(true);
+        triggerCutIn("超高速大車輪加速！！", "from-amber-500/95 via-yellow-400/95 to-amber-500/95");
+      } else if (game.phase === "airborne" && !game.boostUsedThisJump) {
+        game.boostUsedThisJump = true;
+        game.airSpinRate = 0;
+        game.vy -= 85;
+        SoundEngine.buttonPress(true);
+        triggerCutIn("ウルトラ空中ひねり！！", "from-sky-600/95 via-indigo-500/95 to-sky-600/95");
+        updateControlsUI();
+      }
+    }
+
+    function releaseFromBar() {
+      const g = getRigGeometry();
+      const center = getGymnastCenterOnBar(g, game.angle);
+
+      game.worldX = center.x;
+      game.worldY = center.y;
+      game.releaseX = center.x;
+      game.peakRisePx = Math.max(0, g.barY - center.y);
+
+      const tangentialSpeed = game.omega * g.armRadius;
+      const rawVx = Math.cos(game.angle) * tangentialSpeed * 0.74;
+      const rawVy = Math.sin(game.angle) * tangentialSpeed * 0.74;
+
+      const speedRatio = Math.max(0.8, Math.min(2.6, game.omega / SPIN_CONFIG.initialOmega));
+      game.vx = Math.max(65, Math.min(410, rawVx + 82 * speedRatio));
+      game.vy = Math.min(-160, rawVy - 235 * Math.min(1.45, 0.85 + speedRatio * 0.25));
+
+      game.airAngle = game.angle;
+      game.airSpinRate = 0;
+      game.airTurns = 0;
+      game.phase = "airborne";
+      game.phaseTimer = 0;
+
+      SoundEngine.release();
+      triggerCutIn("リリース！高く遠くへ飛べ！！", "from-rose-600/95 via-amber-500/95 to-rose-600/95");
+      updateControlsUI();
+    }
+
+    function evaluateLanding(landX, forceOutOfBounds = false) {
+      const g = getRigGeometry();
+      const halfMat = g.matWidth * 0.5;
+      const matLeft = g.centerX - halfMat;
+      const matRight = g.centerX + halfMat;
+      const distFromCenter = Math.abs(landX - g.centerX);
+
+      const totalTurns = game.accumulatedAngle / (Math.PI * 2);
+      const roundedTurns = Math.round(totalTurns * 10) / 10;
+      game.maxRotations = Math.max(game.maxRotations, roundedTurns);
+
+      const isOutOfBounds = forceOutOfBounds || landX < matLeft - 4 || landX > matRight + 4;
+      const isOverSpun = roundedTurns > game.spinLimit;
+
+      let score = 0.0;
+      let judgeLabel = "";
+      let skillName = "";
+      let isPerfect = false;
+      let isFail = false;
+
+      if (isOverSpun) {
+        score = 0.0;
+        judgeLabel = `回転オーバー（限界${game.spinLimit.toFixed(1)}回転・0.0点）`;
+        skillName = `${roundedTurns.toFixed(1)}回転・遠心力限界で振り落とし`;
+        isFail = true;
+        game.streak = 0;
+        game.shakeTimer = 0.28;
+        SoundEngine.landFail();
+      } else if (isOutOfBounds) {
+        score = 0.0;
+        judgeLabel = "場外（0.0点）";
+        skillName = `${roundedTurns.toFixed(1)}回転・場外落下`;
+        isFail = true;
+        game.streak = 0;
+        game.shakeTimer = 0.25;
+        SoundEngine.landFail();
+      } else {
+        // マット上＆直立着地成功！到達最高点が高いほど高得点
+        const flightDistancePx = Math.max(0, landX - (game.releaseX || g.centerX));
+        const peakHeightPx = Math.max(0, game.peakRisePx, g.barY - game.worldY);
+        const peakMeters = Math.round((peakHeightPx / 28) * 10) / 10;
+        const heightBonus = Math.min(6.0, Math.round((peakHeightPx / 135) * 3.2 * 10) / 10);
+        const distanceBonus = Math.round((heightBonus + Math.min(0.8, (flightDistancePx / 260) * 0.6)) * 10) / 10;
+        const centerRatio = Math.max(0, 1 - distFromCenter / halfMat);
+        const centerAccuracyBonus = Math.round(centerRatio * 1.6 * 10) / 10;
+        const turnBonus = Math.round(roundedTurns * SPIN_CONFIG.turnBonusRate * 10) / 10;
+        const streakBonus = Math.min(1.0, Math.round(game.streak * 0.25 * 10) / 10);
+        const rawTotal = 2.6 + turnBonus + distanceBonus + centerAccuracyBonus + streakBonus;
+
+        if (centerRatio >= 0.75 && roundedTurns >= 2.5 && peakHeightPx >= 40) {
+          score = Math.max(10.0, Math.round(rawTotal * 10) / 10);
+          judgeLabel = `中央＆最高+${peakMeters.toFixed(1)}m`;
+          skillName = `${roundedTurns.toFixed(1)}回転 / 最高+${peakMeters.toFixed(1)}m`;
+          isPerfect = true;
+        } else if (centerRatio >= 0.68) {
+          score = Math.round(rawTotal * 10) / 10;
+          judgeLabel = `中央◎・最高+${peakMeters.toFixed(1)}m`;
+          skillName = `${roundedTurns.toFixed(1)}回転 / 最高+${peakMeters.toFixed(1)}m`;
+          isPerfect = true;
+        } else if (centerRatio >= 0.34) {
+          score = Math.round((rawTotal - 0.3) * 10) / 10;
+          judgeLabel = `着地成功・最高+${peakMeters.toFixed(1)}m`;
+          skillName = `${roundedTurns.toFixed(1)}回転 / 最高+${peakMeters.toFixed(1)}m`;
+        } else {
+          score = Math.round((2.4 + turnBonus + distanceBonus * 1.1) * 10) / 10;
+          judgeLabel = `端着地・最高+${peakMeters.toFixed(1)}m`;
+          skillName = `${roundedTurns.toFixed(1)}回転 / 最高+${peakMeters.toFixed(1)}m`;
+        }
+
+        score = Math.max(4.5, Math.round(score * 10) / 10);
+        game.streak += 1;
+        SoundEngine.landSuccess(isPerfect);
+      }
+
+      game.lastScoreText = score.toFixed(1);
+      game.totalScore = Math.round((game.totalScore + score) * 10) / 10;
+      game.bestScore = Math.max(game.bestScore, score);
+      saveBestScore(score);
+
+      const attemptRoundTitle = GAME_CONFIG.roundLabels[game.round - 1] || `${game.round}本目`;
+      game.attempts.push({
+        roundLabel: attemptRoundTitle,
+        score,
+        turns: roundedTurns,
+        skillName,
+        judgeLabel,
+        isFail,
+        isPerfect
+      });
+
+      game.landingMarker = {
+        x: Math.max(12, Math.min(viewW - 12, landX)),
+        score,
+        judgeLabel,
+        isFail,
+        alpha: 1.0
+      };
+
+      triggerScorePopup(
+        isFail ? "場外（0.0点）" : isPerfect ? "PERFECT LANDING!" : "GOOD LANDING!",
+        `${score.toFixed(1)} 点`,
+        `${skillName}（${judgeLabel}）`,
+        isPerfect,
+        isFail
+      );
+      updateHUD();
+
+      game.phase = "settled";
+      game.phaseTimer = 0;
+      updateControlsUI();
+
+      if (game.round >= GAME_CONFIG.maxRounds) {
+        setTimeout(() => finishMatch(), 1350);
+      } else {
+        setTimeout(() => {
+          if ($("playPanel") && !$("playPanel").classList.contains("hidden")) {
+            game.round += 1;
+            resetGymnastToBar();
+          }
+        }, 1350);
+      }
+    }
+
+    function finishMatch() {
+      SoundEngine.fanfare();
+      const avgScore = game.attempts.length > 0
+        ? (game.totalScore / game.attempts.length).toFixed(1)
+        : "0.0";
+      const allTimeBest = loadSavedBest();
+
+      let medalText = "挑戦のチャレンジャー！";
+      let headline = `${GAME_CONFIG.name} 完了！`;
+      if (game.bestScore >= 10.0 || game.totalScore >= 26.5) {
+        medalText = "🏅 金メダル級の名演技！";
+        headline = "大車輪ブースト王者！";
+      } else if (game.totalScore >= 20.0 || game.bestScore >= 8.5) {
+        medalText = "🥈 銀メダル級の名演技！";
+        headline = "見事な着地パフォーマンス！";
+      } else if (game.attempts.some((a) => !a.isFail)) {
+        medalText = "🥉 銅メダル級の健闘！";
+        headline = "次なる高みへステップアップ！";
+      } else {
+        medalText = "🔥 悔しさをバネに再挑戦！";
+        headline = "着地マットを攻略せよ！";
+      }
+
+      $("resultMedalBadge").textContent = medalText;
+      $("resultHeadline").textContent = headline;
+      $("resultSubText").textContent =
+        `名前: ${getActiveNickname()} ／ 全${game.attempts.length}回試技（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
+      $("resTotalScore").textContent = game.totalScore.toFixed(1);
+      $("resBestScore").textContent = game.bestScore.toFixed(1);
+      $("resMaxTurns").textContent = `${game.maxRotations.toFixed(1)}回転`;
+
+      const listEl = $("attemptHistoryList");
+      if (listEl) {
+        listEl.innerHTML = game.attempts.map((a) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-slate-300 shrink-0">${a.roundLabel}</span>
+              <span class="text-slate-200 truncate">${a.skillName}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-bold ${a.isFail ? "text-rose-400" : a.isPerfect ? "text-amber-300" : "text-emerald-300"}">${a.judgeLabel}</span>
+              <span class="font-war font-black text-sm ${a.isFail ? "text-rose-400" : "text-white"}">${a.score.toFixed(1)}点</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      showPanel("resultPanel");
+      submitAndFetchOnlineRanking(game.totalScore, game.maxRotations);
+    }
+
+    function updateCamera(dt, g) {
+      let targetOffsetY = 0;
+      let targetZoom = 1.0;
+
+      if (game.phase === "airborne") {
+        const highThresholdY = g.barY - 10;
+        if (game.worldY < highThresholdY) {
+          const risePx = highThresholdY - game.worldY;
+          targetZoom = Math.max(0.66, 1.0 - Math.min(0.34, risePx / 1250));
+          const desiredScreenY = Math.max(96, viewH * 0.36);
+          targetOffsetY = Math.max(-40, Math.min(340, desiredScreenY - (g.barY + (game.worldY - g.barY) * targetZoom)));
+        }
+      }
+
+      const lerpRate = Math.min(1, dt * 8.5);
+      cameraState.offsetY += (targetOffsetY - cameraState.offsetY) * lerpRate;
+      cameraState.zoom += (targetZoom - cameraState.zoom) * lerpRate;
+
+      if (!Number.isFinite(cameraState.offsetY)) cameraState.offsetY = 0;
+      if (!Number.isFinite(cameraState.zoom) || cameraState.zoom <= 0.3) cameraState.zoom = 1.0;
+
+      const riseAboveBar = Math.max(0, g.barY - game.worldY);
+      cameraState.altitudeMeters = Math.round((riseAboveBar / 28) * 10) / 10;
+
+      const screenY = g.barY + (game.worldY - g.barY) * cameraState.zoom + cameraState.offsetY;
+      cameraState.offTop = game.phase === "airborne" && screenY < 32;
+    }
+
+    function updatePhysics(dt) {
+      if (game.shakeTimer > 0) {
+        game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+      }
+
+      if (game.landingMarker && game.landingMarker.alpha > 0) {
+        game.landingMarker.alpha = Math.max(0, game.landingMarker.alpha - dt * 0.18);
+      }
+
+      const g = getRigGeometry();
+
+      if (game.phase === "ready") {
+        const center = getGymnastCenterOnBar(g, game.angle);
+        game.worldX = center.x;
+        game.worldY = center.y;
+      } else if (game.phase === "swinging") {
+        const gravityAssist = -5.8 * Math.sin(game.angle);
+        game.omega += (SPIN_CONFIG.baseDrive * GAME_CONFIG.speedScale * 0.45 + gravityAssist) * dt;
+        game.omega = Math.max(SPIN_CONFIG.minOmega, Math.min(SPIN_CONFIG.maxOmega, game.omega));
+
+        const prevAngle = game.angle;
+        game.angle += game.omega * dt;
+        const deltaAngle = game.angle - prevAngle;
+        game.accumulatedAngle += Math.abs(deltaAngle);
+
+        const currentTurns = game.accumulatedAngle / (Math.PI * 2);
+        if (currentTurns > game.spinLimit) {
+          game.vx = Math.cos(game.angle) * 180;
+          game.vy = -120;
+          game.airAngle = game.angle;
+          game.airSpinRate = 0;
+          evaluateLanding(game.worldX, true);
+          updateCamera(dt, g);
+          return;
+        }
+
+        const turnsNow = Math.floor(game.accumulatedAngle / (Math.PI * 2));
+        if (turnsNow > game.completedTurns) {
+          game.completedTurns = turnsNow;
+          SoundEngine.whoosh(turnsNow);
+          if (turnsNow === 3) {
+            triggerCutIn("3回転突破！大車輪加速！");
+          } else if (turnsNow === 5) {
+            triggerCutIn("5回転超え！超高速大車輪！！");
+          } else if (turnsNow === 8) {
+            triggerCutIn("8回転達成！限界突破スピン！！", "from-fuchsia-600/95 via-amber-500/95 to-fuchsia-600/95");
+          }
+        }
+
+        const center = getGymnastCenterOnBar(g, game.angle);
+        game.worldX = center.x;
+        game.worldY = center.y;
+        updateHUD();
+      } else if (game.phase === "airborne") {
+        const gravity = 820;
+        game.vy += gravity * dt;
+        game.worldX += game.vx * dt;
+        game.worldY += game.vy * dt;
+        game.peakRisePx = Math.max(game.peakRisePx, g.barY - game.worldY);
+        game.airAngle += game.airSpinRate * dt;
+        game.airTurns = 0;
+
+        const totalAirTurns = game.accumulatedAngle / (Math.PI * 2);
+        if (totalAirTurns > game.spinLimit) {
+          evaluateLanding(game.worldX, true);
+          updateCamera(dt, g);
+          return;
+        }
+
+        const wallMargin = 18;
+        const leftWallX = wallMargin;
+        const rightWallX = viewW - wallMargin;
+        if (game.worldX <= leftWallX) {
+          game.worldX = leftWallX;
+          game.vx = Math.abs(game.vx) * 0.82;
+          SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
+        } else if (game.worldX >= rightWallX) {
+          game.worldX = rightWallX;
+          game.vx = -Math.abs(game.vx) * 0.82;
+          SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
+        }
+
+        updateHUD();
+
+        const footLevelY = game.worldY + 34;
+        if (game.vy > 0 && footLevelY >= g.matY) {
+          game.worldY = g.matY - 34;
+          evaluateLanding(game.worldX, false);
+        }
+      }
+
+      updateCamera(dt, g);
+    }
+
+    function drawScene() {
+      const g = getRigGeometry();
+      ctx.save();
+
+      if (game.shakeTimer > 0) {
+        const mag = game.shakeTimer * 18;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      bgGrad.addColorStop(0, "#1e3a8a");
+      bgGrad.addColorStop(0.55, "#172554");
+      bgGrad.addColorStop(1, "#090d16");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const sideWallMargin = 18;
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(sideWallMargin, -4000);
+      ctx.lineTo(sideWallMargin, viewH + 200);
+      ctx.moveTo(viewW - sideWallMargin, -4000);
+      ctx.lineTo(viewW - sideWallMargin, viewH + 200);
+      ctx.stroke();
+      ctx.restore();
+
+      const spotGrad = ctx.createRadialGradient(g.centerX, g.barY, 10, g.centerX, g.barY, viewW * 0.65);
+      spotGrad.addColorStop(0, "rgba(253, 224, 71, 0.22)");
+      spotGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.08)");
+      spotGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+      ctx.fillStyle = spotGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.translate(g.centerX * (1 - cameraState.zoom), g.barY * (1 - cameraState.zoom) + cameraState.offsetY);
+      ctx.scale(cameraState.zoom, cameraState.zoom);
+
+      ctx.beginPath();
+      ctx.arc(g.centerX, g.barY, g.armRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = game.phase === "swinging" ? "rgba(250, 204, 21, 0.35)" : "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const baseTop = g.matY + 6;
+      const baseHeight = Math.max(44, viewH - baseTop - 8);
+      const baseWidth = g.pillarSpan + 90;
+      const baseLeft = g.centerX - baseWidth * 0.5;
+
+      const baseGrad = ctx.createLinearGradient(0, baseTop, 0, baseTop + baseHeight);
+      baseGrad.addColorStop(0, "#2563eb");
+      baseGrad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = baseGrad;
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, baseLeft, baseTop, baseWidth, baseHeight, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(g.leftPillarX, g.barY + 12);
+      ctx.lineTo(baseLeft + 14, baseTop + 4);
+      ctx.moveTo(g.rightPillarX, g.barY + 12);
+      ctx.lineTo(baseLeft + baseWidth - 14, baseTop + 4);
+      ctx.stroke();
+
+      const pillarW = 12;
+      const pillarTop = g.barY - 10;
+      const pillarH = baseTop - pillarTop + 6;
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, g.leftPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, g.rightPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const matLeft = g.centerX - g.matWidth * 0.5;
+      const matH = 14;
+      ctx.fillStyle = "#facc15";
+      roundRectPath(ctx, matLeft - 4, g.matY - 2, g.matWidth + 8, matH + 4, 6);
+      ctx.fill();
+
+      const segW = g.matWidth / 3;
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(matLeft, g.matY, segW, matH);
+      ctx.fillStyle = "#d8b4fe";
+      ctx.fillRect(matLeft + segW, g.matY, segW, matH);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(matLeft + segW * 2, g.matY, segW, matH);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(g.centerX - 3, g.matY - 2, 6, matH + 4);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 10px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("10.0 CENTER", g.centerX, g.matY - 7);
+
+      if (game.landingMarker && game.landingMarker.alpha > 0) {
+        ctx.save();
+        ctx.globalAlpha = game.landingMarker.alpha;
+        ctx.fillStyle = game.landingMarker.isFail ? "#fb7185" : "#34d399";
+        ctx.beginPath();
+        ctx.arc(game.landingMarker.x, g.matY - 4, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawGymnast(g);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, g.leftPillarX - 4, g.barY - 4, g.pillarSpan + 8, 8, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+
+      if (game.phase === "airborne" && (cameraState.altitudeMeters >= 1.5 || cameraState.offTop)) {
+        const badgeX = Math.max(64, Math.min(viewW - 64, game.worldX));
+        const badgeY = 18;
+        ctx.save();
+        ctx.fillStyle = cameraState.offTop ? "rgba(245, 158, 11, 0.95)" : "rgba(15, 23, 42, 0.88)";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.5;
+        roundRectPath(ctx, badgeX - 54, badgeY - 12, 108, 22, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = cameraState.offTop ? "#0f172a" : "#fde047";
+        ctx.font = "900 11px Orbitron, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`▲ +${cameraState.altitudeMeters.toFixed(1)}m`, badgeX, badgeY - 1);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function roundRectPath(context, x, y, w, h, r) {
+      const radius = Math.min(r, w * 0.5, h * 0.5);
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + w, y, x + w, y + h, radius);
+      context.arcTo(x + w, y + h, x, y + h, radius);
+      context.arcTo(x, y + h, x, y, radius);
+      context.arcTo(x, y, x + w, y, radius);
+      context.closePath();
+    }
+
+    function drawGymnast(g) {
+      ctx.save();
+      const centerX = game.worldX || g.centerX;
+      const centerY = game.worldY || (g.barY + g.armRadius);
+      const rotAngle = game.phase === "airborne" ? game.airAngle : (game.angle + Math.PI);
+
+      ctx.translate(centerX, centerY);
+      ctx.rotate(rotAngle);
+
+      if (game.phase === "swinging" && game.omega > 12) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, -0.8, 0.8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3, 6);
+      ctx.lineTo(-6, 22);
+      ctx.moveTo(3, 6);
+      ctx.lineTo(6, 22);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-6, 22);
+      ctx.lineTo(-7, 30);
+      ctx.moveTo(6, 22);
+      ctx.lineTo(7, 30);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.strokeStyle = "#fda4af";
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, -8, -11, 16, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fed7aa";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      if (game.phase === "airborne") {
+        ctx.moveTo(-7, -8);
+        ctx.lineTo(-18, -18);
+        ctx.moveTo(7, -8);
+        ctx.lineTo(18, -18);
+      } else {
+        ctx.moveTo(-7, -8);
+        ctx.lineTo(-4, -22);
+        ctx.moveTo(7, -8);
+        ctx.lineTo(4, -22);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -19, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-8, -23, 16, 4);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(3, -18, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function bindSafeClick(id, handler) {
+      const el = $(id);
+      if (el) el.addEventListener("click", handler);
+    }
+
+    bindSafeClick("muteBtn", () => {
+      SoundEngine.muted = !SoundEngine.muted;
+      if ($("muteBtn")) $("muteBtn").textContent = SoundEngine.muted ? "🔇 消音" : "🔊 音ON";
+      if (!SoundEngine.muted) {
+        SoundEngine.unlock();
+        SoundEngine.buttonPress(true);
+      }
+    });
+
+    if ($("nicknameInput")) {
+      $("nicknameInput").addEventListener("input", () => {
+        refreshNicknamePreview();
+      });
+    }
+
+    bindSafeClick("randomNickBtn", () => {
+      if ($("nicknameInput")) $("nicknameInput").value = "";
+      sessionAutoNickname = generateRandomNickname();
+      refreshNicknamePreview();
+      SoundEngine.buttonPress(true);
+    });
+
+    bindSafeClick("refreshRankingBtn", () => {
+      fetchPlayRanking();
+    });
+
+    bindSafeClick("mainActionBtn", () => {
+      handleMainAction();
+    });
+
+    bindSafeClick("boostBtn", () => {
+      handleBoostAction();
+    });
+
+    bindSafeClick("retryBtn", () => {
+      SoundEngine.unlock();
+      SoundEngine.buttonPress(false);
+      startNewMatch();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.id === "nicknameInput") return;
+      const playPanel = $("playPanel");
+      if (!playPanel || playPanel.classList.contains("hidden")) return;
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        handleMainAction();
+      } else if (e.code === "ArrowUp" || e.code === "KeyB" || e.code === "ShiftLeft") {
+        e.preventDefault();
+        handleBoostAction();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      drawScene();
+    });
+
+    let lastFrameTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      if ($("playPanel") && !$("playPanel").classList.contains("hidden")) {
+        updatePhysics(dt);
+        drawScene();
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      sessionAutoNickname = generateRandomNickname();
+      startNewMatch();
+      fetchPlayRanking();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
