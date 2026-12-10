@@ -8,18 +8,81 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Orbitron:wght@700;900&display=swap');
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
     body {
       font-family: 'M PLUS Rounded 1c', sans-serif;
       background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
       color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
     }
 
-    /* プレイ画面表示中は忍者AdMaxの自動挿入広告を非表示にする */
+    @media (min-width: 640px) {
+      body {
+        padding: 20px;
+      }
+    }
+
+    #appContainer {
+      width: 100%;
+      max-width: 672px;
+      margin-left: auto;
+      margin-right: auto;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .char-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* プレイ画面表示中は自動挿入広告を非表示にする */
     body.is-playing [id*="admax"],
     body.is-playing [class*="admax"],
     body.is-playing [id*="shinobi"],
@@ -36,8 +99,8 @@
     }
 
     .toy-btn-red {
-      width: 112px;
-      height: 112px;
+      width: 104px;
+      height: 104px;
       border-radius: 9999px;
       background: linear-gradient(180deg, #ff6b5b 0%, #e11d48 65%, #9f1239 100%);
       box-shadow: 0 7px 0 #881337, 0 12px 24px rgba(225, 29, 72, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.55);
@@ -47,8 +110,8 @@
 
     @media (min-width: 640px) {
       .toy-btn-red {
-        width: 124px;
-        height: 124px;
+        width: 120px;
+        height: 120px;
       }
     }
 
@@ -64,8 +127,8 @@
     }
 
     .toy-btn-yellow {
-      width: 88px;
-      height: 88px;
+      width: 84px;
+      height: 84px;
       border-radius: 9999px;
       background: linear-gradient(180deg, #fde047 0%, #eab308 70%, #a16207 100%);
       box-shadow: 0 5px 0 #713f12, 0 8px 18px rgba(234, 179, 8, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.65);
@@ -75,8 +138,8 @@
 
     @media (min-width: 640px) {
       .toy-btn-yellow {
-        width: 98px;
-        height: 98px;
+        width: 96px;
+        height: 96px;
       }
     }
 
@@ -122,9 +185,9 @@
     }
   </style>
 </head>
-<body class="flex items-center justify-center p-2 sm:p-4">
+<body>
 
-  <div id="appContainer" class="w-full max-w-2xl bg-slate-900/95 border-2 border-blue-500/40 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md">
+  <div id="appContainer">
 
     <!-- ヘッダー -->
     <header class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 border-b border-blue-500/30 flex items-center justify-between gap-2">
@@ -167,12 +230,12 @@
           <span class="text-xs font-bold text-sky-200">🤸 キャラクター選択</span>
           <span id="selectedCharSummary" class="text-[11px] font-bold text-amber-300">⭐ 標準キャラ</span>
         </div>
-        <div id="characterSelectGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div id="characterSelectGrid" class="char-grid">
           <button id="charBtnSlim" type="button" data-char="slim"
             class="char-select-card text-left p-2.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-cyan-400/70 transition cursor-pointer space-y-1">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-cyan-300">🪶 細キャラ</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">超加速 / 狙い撃ち</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 shrink-0">超加速 / 狙い撃ち</span>
             </div>
             <div class="text-[11px] text-slate-300 leading-snug">
               回転加速がぐんぐん伸びるテクニカル派。着地マットはややシビアだが、高回転と正確な着地で大きく稼げる。
@@ -181,9 +244,9 @@
 
           <button id="charBtnStandard" type="button" data-char="standard"
             class="char-select-card text-left p-2.5 rounded-xl bg-slate-800/95 border-2 border-amber-400 ring-2 ring-amber-400/50 transition cursor-pointer space-y-1">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-rose-300">⭐ 標準キャラ</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">バランス型</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0">バランス型</span>
             </div>
             <div class="text-[11px] text-slate-300 leading-snug">
               回転加速・飛距離・着地安定感のバランスが取れた王道タイプ。どんな状況でも扱いやすい。
@@ -192,9 +255,9 @@
 
           <button id="charBtnPower" type="button" data-char="power"
             class="char-select-card text-left p-2.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-amber-400/70 transition cursor-pointer space-y-1">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-amber-300">💪 パワーキャラ</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">高打上 / 安定着地</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 shrink-0">高打上 / 安定着地</span>
             </div>
             <div class="text-[11px] text-slate-300 leading-snug">
               力強い打ち上げと広い着地安心感が魅力のパワー派。確実にマットへ収めながら高得点を狙える。
@@ -220,26 +283,26 @@
 
     <!-- 1. メインゲームプレイ画面 -->
     <section id="playPanel" class="hidden p-3 sm:p-4 space-y-3 panel-enter">
-      <div class="grid grid-cols-5 gap-1.5 sm:gap-2 bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2 sm:p-2.5 text-center">
-        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+      <div class="hud-grid bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2 sm:p-2.5 text-center">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800 min-w-0">
           <div class="text-[10px] text-slate-400">キャラ</div>
           <div id="hudCharBadge" class="font-black text-[11px] sm:text-xs text-rose-300 truncate">⭐ 標準キャラ</div>
         </div>
-        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800 min-w-0">
           <div class="text-[10px] text-slate-400">試技ラウンド</div>
-          <div id="hudRound" class="font-war font-black text-xs sm:text-sm text-sky-300">第1試技 1/3</div>
+          <div id="hudRound" class="font-war font-black text-xs sm:text-sm text-sky-300 truncate">第1試技 1/3</div>
         </div>
-        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800 min-w-0">
           <div class="text-[10px] text-slate-400">現在の回転数</div>
-          <div id="hudRotations" class="font-war font-black text-xs sm:text-sm text-amber-300">0.0 回転</div>
+          <div id="hudRotations" class="font-war font-black text-xs sm:text-sm text-amber-300 truncate">0.0 回転</div>
         </div>
-        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800 min-w-0">
           <div class="text-[10px] text-slate-400">今回得点</div>
-          <div id="hudLastScore" class="font-war font-black text-xs sm:text-sm text-emerald-300">--.-</div>
+          <div id="hudLastScore" class="font-war font-black text-xs sm:text-sm text-emerald-300 truncate">--.-</div>
         </div>
-        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800 min-w-0">
           <div class="text-[10px] text-slate-400">合計 / ベスト</div>
-          <div id="hudTotalBest" class="font-war font-black text-xs sm:text-sm text-white">0.0 / 0.0</div>
+          <div id="hudTotalBest" class="font-war font-black text-xs sm:text-sm text-white truncate">0.0 / 0.0</div>
         </div>
       </div>
 
@@ -318,7 +381,7 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5 bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5">
+      <div class="summary-grid bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5">
         <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
           <div class="text-[11px] text-slate-400">合計スコア</div>
           <div id="resTotalScore" class="font-war font-black text-xl sm:text-2xl text-amber-300">0.0</div>
