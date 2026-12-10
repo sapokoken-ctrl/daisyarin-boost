@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大車輪ブースト</title>
-  <!-- Google AdSense（大車輪ブースト リザルト下部） -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552730141701874"
-    crossorigin="anonymous"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Orbitron:wght@700;900&display=swap');
@@ -20,6 +17,18 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
+    }
+
+    /* プレイ画面表示中は忍者AdMaxの自動挿入広告を非表示にする */
+    body.is-playing [id*="admax"],
+    body.is-playing [class*="admax"],
+    body.is-playing [id*="shinobi"],
+    body.is-playing [class*="shinobi"],
+    body.is-playing iframe[src*="shinobi.jp"],
+    body.is-playing > div:not(#appContainer) {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
 
     .font-war {
@@ -115,7 +124,7 @@
 </head>
 <body class="flex items-center justify-center p-2 sm:p-4">
 
-  <div class="w-full max-w-2xl bg-slate-900/95 border-2 border-blue-500/40 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md">
+  <div id="appContainer" class="w-full max-w-2xl bg-slate-900/95 border-2 border-blue-500/40 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md">
 
     <!-- ヘッダー -->
     <header class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 border-b border-blue-500/30 flex items-center justify-between gap-2">
@@ -206,16 +215,6 @@
           class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 border-2 border-rose-300 shadow-lg font-black text-base sm:text-lg text-white tracking-wider cursor-pointer transition">
           🔴 ゲームスタート！
         </button>
-      </div>
-
-      <!-- スタート画面下部 Web広告スロット（大車輪ブースト スタート下部） -->
-      <div id="startAdSlot" aria-label="スポンサーリンク"
-        class="pt-2 border-t border-slate-800/90 flex flex-col items-center justify-center text-center">
-        <div class="text-[10px] text-slate-500 mb-1">スポンサーリンク</div>
-        <div id="startAdContainer"
-          class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl bg-slate-950/75 border border-slate-800/90 flex items-center justify-center px-2 py-2 overflow-hidden">
-          <!-- 広告タグはここに表示されます -->
-        </div>
       </div>
     </section>
 
@@ -359,16 +358,6 @@
           スタート画面へ
         </button>
       </div>
-
-      <!-- リザルト画面下部 Web広告スロット（大車輪ブースト リザルト下部） -->
-      <div id="resultAdSlot" aria-label="スポンサーリンク"
-        class="pt-2 border-t border-slate-800/90 flex flex-col items-center justify-center">
-        <div class="text-[10px] text-slate-500 mb-1">スポンサーリンク</div>
-        <div id="resultAdContainer"
-          class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl bg-slate-950/75 border border-slate-800/90 flex items-center justify-center px-2 py-2 overflow-hidden">
-          <!-- 広告タグはここに表示されます -->
-        </div>
-      </div>
     </section>
 
   </div>
@@ -377,13 +366,6 @@
     const BEST_SAVE_KEY = "wheel_boost_best_v1";
     const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
     const CHAR_SAVE_KEY = "wheel_boost_character_v1";
-
-    // Google AdSense設定（大車輪ブースト リザルト下部）
-    const ADSENSE_CONFIG = {
-      client: "ca-pub-2552730141701874",
-      slot: "8813796458",
-      enabled: true
-    };
 
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
     const urlParams = new URLSearchParams(window.location.search);
@@ -578,10 +560,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     function sendPlayStartCountOnce() {
@@ -867,44 +849,20 @@
       shakeTimer: 0
     };
 
-    let adsenseInitialized = false;
-    function renderGoogleAdSense() {
-      const containers = [$("startAdContainer"), $("resultAdContainer")].filter(Boolean);
-      if (containers.length === 0) return;
-
-      const hasValidConfig =
-        ADSENSE_CONFIG.enabled &&
-        /^ca-pub-\d{10,}$/.test(ADSENSE_CONFIG.client) &&
-        /^\d+$/.test(String(ADSENSE_CONFIG.slot || "").trim());
-
-      containers.forEach((container, idx) => {
-        if (!hasValidConfig) {
-          container.innerHTML = `<span class="text-[11px] text-slate-400">広告枠（ADSENSE_CONFIG またはバナーHTMLを設定すると表示されます）</span>`;
-          return;
-        }
-
-        if (!container.dataset.adsenseInjected) {
-          container.innerHTML = `
-            <!-- 大車輪ブースト 広告枠 ${idx + 1} -->
-            <ins class="adsbygoogle"
-                 style="display:block; width:100%;"
-                 data-ad-client="${escapeHtml(ADSENSE_CONFIG.client)}"
-                 data-ad-slot="${escapeHtml(String(ADSENSE_CONFIG.slot).trim())}"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-          `;
-          container.dataset.adsenseInjected = "1";
+    function syncAdMaxVisibility(isPlaying) {
+      document.body.classList.toggle("is-playing", isPlaying);
+      Array.from(document.body.children).forEach((el) => {
+        if (el.id === "appContainer" || el.tagName === "SCRIPT") return;
+        if (isPlaying) {
+          if (el.dataset.prevDisplay === undefined) {
+            el.dataset.prevDisplay = el.style.display || "";
+          }
+          el.style.setProperty("display", "none", "important");
+        } else if (el.dataset.prevDisplay !== undefined) {
+          el.style.display = el.dataset.prevDisplay;
+          delete el.dataset.prevDisplay;
         }
       });
-
-      if (!hasValidConfig) return;
-
-      adsenseInitialized = true;
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (err) {
-        console.warn("AdSense push skipped:", err);
-      }
     }
 
     function showPanel(panelId) {
@@ -912,9 +870,7 @@
         const el = $(id);
         if (el) el.classList.toggle("hidden", id !== panelId);
       });
-      if (panelId === "startPanel" || panelId === "resultPanel") {
-        renderGoogleAdSense();
-      }
+      syncAdMaxVisibility(panelId === "playPanel");
       if (panelId === "playPanel") {
         requestAnimationFrame(() => {
           resizeCanvas();
@@ -1835,6 +1791,13 @@
       drawScene();
     });
 
+    const adObserver = new MutationObserver(() => {
+      if (document.body.classList.contains("is-playing")) {
+        syncAdMaxVisibility(true);
+      }
+    });
+    adObserver.observe(document.body, { childList: true });
+
     let lastFrameTime = performance.now();
     function gameLoop(now) {
       try {
@@ -1873,5 +1836,7 @@
       }
     };
   </script>
+
+  <script async src="https://adm.shinobi.jp/st/auto.js" data-admax-id="b1fdc6ebe173a86aad7bb5015f253a5d"></script>
 </body>
 </html>
