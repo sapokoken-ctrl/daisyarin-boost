@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>大車輪ブースト 〜回転＆飛距離で突き抜けろ！〜</title>
+  <title>大車輪ブースト</title>
+  <!-- Google AdSense（大車輪ブースト リザルト下部） -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552730141701874"
+    crossorigin="anonymous"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Orbitron:wght@700;900&display=swap');
@@ -24,10 +27,20 @@
     }
 
     .toy-btn-red {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
       background: linear-gradient(180deg, #ff6b5b 0%, #e11d48 65%, #9f1239 100%);
       box-shadow: 0 7px 0 #881337, 0 12px 24px rgba(225, 29, 72, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.55);
-      border: 2px solid #fda4af;
+      border: 3px solid #fda4af;
       transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+    }
+
+    @media (min-width: 640px) {
+      .toy-btn-red {
+        width: 124px;
+        height: 124px;
+      }
     }
 
     .toy-btn-red:active:not(:disabled) {
@@ -42,10 +55,20 @@
     }
 
     .toy-btn-yellow {
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
       background: linear-gradient(180deg, #fde047 0%, #eab308 70%, #a16207 100%);
       box-shadow: 0 5px 0 #713f12, 0 8px 18px rgba(234, 179, 8, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.65);
-      border: 2px solid #fef08a;
+      border: 3px solid #fef08a;
       transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    @media (min-width: 640px) {
+      .toy-btn-yellow {
+        width: 98px;
+        height: 98px;
+      }
     }
 
     .toy-btn-yellow:active:not(:disabled) {
@@ -96,25 +119,18 @@
 
     <!-- ヘッダー -->
     <header class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 border-b border-blue-500/30 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 text-white font-war font-black text-[10px] sm:text-xs tracking-wider shrink-0">
-          WHEEL BOOST
-        </span>
-        <h1 class="font-black text-sm sm:text-base text-white truncate">
-          大車輪ブースト <span class="text-amber-300 text-xs sm:text-sm">〜回転＆飛距離で突き抜けろ！〜</span>
-        </h1>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="muteBtn" type="button" aria-label="サウンド切替"
-          class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-bold text-slate-100 transition cursor-pointer">
-          🔊 音ON
-        </button>
-      </div>
+      <h1 class="font-black text-base sm:text-lg text-white truncate">
+        大車輪ブースト
+      </h1>
+      <button id="muteBtn" type="button" aria-label="サウンド切替"
+        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-bold text-slate-100 transition cursor-pointer shrink-0">
+        🔊 音ON
+      </button>
     </header>
 
-    <!-- 0. スタート画面（プレイヤー名入力＆開始のみ・ランキングは非表示） -->
-    <section id="startPanel" class="p-4 sm:p-6 space-y-5 panel-enter">
-      <div class="text-center space-y-2 pt-1">
+    <!-- 0. スタート画面 -->
+    <section id="startPanel" class="p-4 sm:p-6 space-y-4 panel-enter">
+      <div class="text-center space-y-1.5 pt-1">
         <div class="inline-block px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-black text-xs">
           全3試技・物理演算アクション
         </div>
@@ -126,44 +142,90 @@
         </p>
       </div>
 
-      <!-- プレイヤー名入力 -->
-      <div class="bg-slate-950/80 border border-blue-400/30 rounded-2xl p-4 space-y-2.5">
+      <div class="bg-slate-950/80 border border-blue-400/30 rounded-2xl p-3.5 space-y-2">
         <label for="nicknameInput" class="block text-xs font-bold text-sky-200">
           🏷️ プレイヤー名（空欄なら自動でニックネームを決定）
         </label>
-        <div class="flex gap-2">
-          <input id="nicknameInput" type="text" maxlength="16" placeholder="空欄なら自動でニックネーム決定！"
-            class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-500" />
-          <button id="randomNickBtn" type="button" title="ランダムなニックネームをセット"
-            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 shrink-0 cursor-pointer">
-            🎲 命名
-          </button>
-        </div>
+        <input id="nicknameInput" type="text" maxlength="16" placeholder="空欄なら自動でニックネーム決定！"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-500" />
         <div id="resolvedNicknamePreview" class="text-xs text-amber-300 font-bold">
           使用名: 自動生成
         </div>
       </div>
 
-      <!-- あそびかた要約 -->
-      <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-200">
+      <div class="bg-slate-950/80 border border-blue-400/30 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sky-200">🤸 キャラクター選択</span>
+          <span id="selectedCharSummary" class="text-[11px] font-bold text-amber-300">⭐ 標準キャラ</span>
+        </div>
+        <div id="characterSelectGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="charBtnSlim" type="button" data-char="slim"
+            class="char-select-card text-left p-2.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-cyan-400/70 transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-cyan-300">🪶 細キャラ</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">超加速 / 狙い撃ち</span>
+            </div>
+            <div class="text-[11px] text-slate-300 leading-snug">
+              回転加速がぐんぐん伸びるテクニカル派。着地マットはややシビアだが、高回転と正確な着地で大きく稼げる。
+            </div>
+          </button>
+
+          <button id="charBtnStandard" type="button" data-char="standard"
+            class="char-select-card text-left p-2.5 rounded-xl bg-slate-800/95 border-2 border-amber-400 ring-2 ring-amber-400/50 transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-rose-300">⭐ 標準キャラ</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">バランス型</span>
+            </div>
+            <div class="text-[11px] text-slate-300 leading-snug">
+              回転加速・飛距離・着地安定感のバランスが取れた王道タイプ。どんな状況でも扱いやすい。
+            </div>
+          </button>
+
+          <button id="charBtnPower" type="button" data-char="power"
+            class="char-select-card text-left p-2.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-amber-400/70 transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-amber-300">💪 パワーキャラ</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">高打上 / 安定着地</span>
+            </div>
+            <div class="text-[11px] text-slate-300 leading-snug">
+              力強い打ち上げと広い着地安心感が魅力のパワー派。確実にマットへ収めながら高得点を狙える。
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-3 space-y-1 text-xs text-slate-200">
         <div class="font-bold text-sky-300">あそびかた</div>
         <div>① <strong>赤ボタン（Space / Enter）</strong>で大車輪をスタート！</div>
-        <div>② <strong>黄ボタン（↑ / B / Shift）</strong>で回転加速！空中で1回だけひねりブーストも可能。</div>
-        <div>③ <strong>赤ボタン</strong>で手を離し、高く舞い上がって着地マットの中央を狙おう（場外や限界回転オーバーは <strong>0.0点</strong>）。</div>
+        <div>② <strong>黄ボタン（↑ / B / Shift）</strong>を押した分だけ回転加速！空中で1回だけひねりブーストも可能。</div>
+        <div>③ <strong>赤ボタン</strong>で手を離し、着地マットの中央を狙おう（場外や限界回転オーバーは <strong>0.0点</strong>）。</div>
       </div>
 
       <div class="pt-1">
         <button id="startGameBtn" type="button"
-          class="w-full py-4 px-6 rounded-2xl toy-btn-red font-black text-base sm:text-lg text-white tracking-wider cursor-pointer">
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 border-2 border-rose-300 shadow-lg font-black text-base sm:text-lg text-white tracking-wider cursor-pointer transition">
           🔴 ゲームスタート！
         </button>
       </div>
+
+      <!-- スタート画面下部 Web広告スロット（大車輪ブースト スタート下部） -->
+      <div id="startAdSlot" aria-label="スポンサーリンク"
+        class="pt-2 border-t border-slate-800/90 flex flex-col items-center justify-center text-center">
+        <div class="text-[10px] text-slate-500 mb-1">スポンサーリンク</div>
+        <div id="startAdContainer"
+          class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl bg-slate-950/75 border border-slate-800/90 flex items-center justify-center px-2 py-2 overflow-hidden">
+          <!-- 広告タグはここに表示されます -->
+        </div>
+      </div>
     </section>
 
-    <!-- 1. メインゲームプレイ画面（プレイヤー名入力欄なし・ランキング表示あり） -->
+    <!-- 1. メインゲームプレイ画面 -->
     <section id="playPanel" class="hidden p-3 sm:p-4 space-y-3 panel-enter">
-      <!-- ステータスバー -->
-      <div class="grid grid-cols-4 gap-2 bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2.5 text-center">
+      <div class="grid grid-cols-5 gap-1.5 sm:gap-2 bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2 sm:p-2.5 text-center">
+        <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-400">キャラ</div>
+          <div id="hudCharBadge" class="font-black text-[11px] sm:text-xs text-rose-300 truncate">⭐ 標準キャラ</div>
+        </div>
         <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
           <div class="text-[10px] text-slate-400">試技ラウンド</div>
           <div id="hudRound" class="font-war font-black text-xs sm:text-sm text-sky-300">第1試技 1/3</div>
@@ -182,51 +244,19 @@
         </div>
       </div>
 
-      <!-- 現在のプレイヤー名＆オンラインランキング表示 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/75 border border-blue-400/25 rounded-2xl p-2.5">
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-col justify-between gap-1">
-          <div class="text-[11px] font-bold text-sky-200">🏃 現在のプレイヤー</div>
-          <div id="playActivePlayerName" class="text-sm font-black text-amber-300 truncate">
-            チャレンジャー
-          </div>
-          <button id="backToStartFromPlayBtn" type="button"
-            class="self-start px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer">
-            名前を変更 / スタート画面へ
-          </button>
-        </div>
-
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-bold text-sky-300">🌐 オンラインランキング</span>
-            <button id="refreshRankingBtn" type="button"
-              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">
-              更新
-            </button>
-          </div>
-          <div id="playRankingList" class="space-y-1 text-[11px] text-slate-300 my-1">
-            <div class="text-slate-400">ランキングを読み込み中…</div>
-          </div>
-          <div id="onlineSyncStatus" class="text-[10px] text-slate-400 truncate">待機中</div>
-        </div>
-      </div>
-
-      <!-- キャンバス＆演出オーバーレイ領域 -->
-      <div id="arenaContainer" class="relative w-full h-[330px] sm:h-[390px] rounded-2xl overflow-hidden border-2 border-blue-400/40 bg-slate-950 shadow-inner">
+      <div id="arenaContainer" class="relative w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border-2 border-blue-400/40 bg-slate-950 shadow-inner">
         <canvas id="gameCanvas" class="w-full h-full block"></canvas>
 
-        <!-- 状態ガイドバッジ -->
         <div id="phaseGuideBadge"
           class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/50 text-amber-200 text-xs font-bold backdrop-blur-sm pointer-events-none">
           待機中：赤いボタンを押して大車輪スタート！
         </div>
 
-        <!-- 技・連続ボーナス表示 -->
         <div id="comboBadge"
           class="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/80 border border-sky-400/40 text-sky-200 text-xs font-bold backdrop-blur-sm pointer-events-none">
           連続成功 0
         </div>
 
-        <!-- カットイン演出バナー -->
         <div id="cutinOverlay" class="hidden absolute inset-x-0 top-1/3 pointer-events-none flex justify-center z-20">
           <div id="cutinBanner"
             class="px-6 py-2 bg-gradient-to-r from-red-600/95 via-amber-500/95 to-red-600/95 border-y-2 border-yellow-200 shadow-2xl">
@@ -236,7 +266,6 @@
           </div>
         </div>
 
-        <!-- 着地判定・得点ポップアップ -->
         <div id="scorePopupOverlay" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-30">
           <div id="scorePopupBox"
             class="px-6 py-3.5 rounded-3xl bg-slate-950/90 border-2 border-amber-400 text-center shadow-2xl">
@@ -247,28 +276,26 @@
         </div>
       </div>
 
-      <!-- 本体台座風コントローラー領域 -->
       <div class="bg-gradient-to-b from-blue-900/70 to-blue-950/95 border-2 border-blue-500/40 rounded-3xl p-3.5 sm:p-4 space-y-2.5">
-        <div class="flex flex-col items-center gap-2.5">
-          <!-- メイン赤ボタン -->
-          <button id="mainActionBtn" type="button"
-            class="w-full sm:w-4/5 py-3.5 sm:py-4 px-6 rounded-2xl toy-btn-red font-black text-base sm:text-lg text-white tracking-wider cursor-pointer">
-            🔴 赤ボタンで大車輪スタート！
-          </button>
-
-          <div class="w-full sm:w-4/5 flex gap-2">
-            <!-- 回転加速／空中ひねりブーストボタン -->
-            <button id="boostBtn" type="button"
-              class="flex-1 py-2.5 px-4 rounded-2xl toy-btn-yellow font-black text-xs sm:text-sm text-slate-950 tracking-wide cursor-pointer">
-              🟡 回転加速・ひねりブースト！
+        <div class="flex items-center justify-center gap-6 sm:gap-10 py-1">
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="mainActionBtn" type="button" aria-label="赤ボタン（開始・放出）"
+              class="toy-btn-red flex items-center justify-center cursor-pointer">
             </button>
+            <span id="mainBtnLabel" class="text-[11px] font-bold text-rose-200">開始 / 放出</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="boostBtn" type="button" aria-label="黄ボタン（回転加速・ひねり）"
+              class="toy-btn-yellow flex items-center justify-center cursor-pointer">
+            </button>
+            <span id="boostBtnLabel" class="text-[11px] font-bold text-amber-200">回転加速 / ひねり</span>
           </div>
         </div>
 
         <p id="controlHintText" class="text-center text-[11px] sm:text-xs text-blue-200/85">
-          ① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転を溜めて、赤ボタンで放して着地マットへ！（場外は0点）
+          ① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転加速 → ③ 赤ボタンで放して着地マットへ！（場外は0点）
         </p>
-        <!-- 回転数・飛距離ボーナス目安バー -->
         <div id="bonusGuideBar"
           class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/75 border border-blue-400/25 text-[11px] text-slate-200">
           <span id="liveTurnBonus" class="font-bold text-amber-300">🌀 回転ボーナス: +0.0pt</span>
@@ -277,7 +304,7 @@
       </div>
     </section>
 
-    <!-- 2. リザルト画面（結果・オンラインランキング・再挑戦導線） -->
+    <!-- 2. リザルト画面 -->
     <section id="resultPanel" class="hidden p-4 sm:p-6 space-y-4 panel-enter text-center">
       <div class="space-y-1">
         <div id="resultMedalBadge"
@@ -312,7 +339,6 @@
         <div id="attemptHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- オンラインランキング -->
       <div class="bg-slate-950/80 border border-blue-500/30 rounded-2xl p-3 text-left space-y-2">
         <div class="flex items-center justify-between">
           <div class="text-xs font-bold text-sky-300">🌐 オンラインランキング（TOP 3）</div>
@@ -325,13 +351,23 @@
 
       <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
         <button id="retryBtn" type="button"
-          class="flex-1 py-3.5 px-4 rounded-2xl toy-btn-red font-black text-sm sm:text-base text-white cursor-pointer">
+          class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 border-2 border-rose-300 font-black text-sm sm:text-base text-white cursor-pointer transition">
           もう一度挑戦する
         </button>
         <button id="backToStartFromResultBtn" type="button"
-          class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm text-slate-100 cursor-pointer shrink-0">
+          class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm text-slate-100 cursor-pointer shrink-0 transition">
           スタート画面へ
         </button>
+      </div>
+
+      <!-- リザルト画面下部 Web広告スロット（大車輪ブースト リザルト下部） -->
+      <div id="resultAdSlot" aria-label="スポンサーリンク"
+        class="pt-2 border-t border-slate-800/90 flex flex-col items-center justify-center">
+        <div class="text-[10px] text-slate-500 mb-1">スポンサーリンク</div>
+        <div id="resultAdContainer"
+          class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl bg-slate-950/75 border border-slate-800/90 flex items-center justify-center px-2 py-2 overflow-hidden">
+          <!-- 広告タグはここに表示されます -->
+        </div>
       </div>
     </section>
 
@@ -340,11 +376,128 @@
   <script>
     const BEST_SAVE_KEY = "wheel_boost_best_v1";
     const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
+    const CHAR_SAVE_KEY = "wheel_boost_character_v1";
+
+    // Google AdSense設定（大車輪ブースト リザルト下部）
+    const ADSENSE_CONFIG = {
+      client: "ca-pub-2552730141701874",
+      slot: "8813796458",
+      enabled: true
+    };
+
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
     const urlParams = new URLSearchParams(window.location.search);
     const paramGasUrl = (urlParams.get("gas_url") || "").trim();
     const PLAY_COUNT_WEBHOOK_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
     const ONLINE_RANKING_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
+
+    const CHARACTER_PROFILES = {
+      slim: {
+        id: "slim",
+        name: "細キャラ",
+        badge: "🪶 細キャラ",
+        accentTextClass: "text-cyan-300",
+        maxSpeedMult: null,
+        speedMultStep: 0.8,
+        launchSpeedMult: 0.94,
+        launchLiftBonus: -8,
+        airLiftBoost: -76,
+        landingMatAssist: 0.88,
+        bodyScaleX: 0.72,
+        shoulderScaleX: 0.78,
+        limbScale: 0.94,
+        suitColor: "#06b6d4",
+        suitStroke: "#a5f3fc",
+        headbandColor: "#22d3ee"
+      },
+      standard: {
+        id: "standard",
+        name: "標準キャラ",
+        badge: "⭐ 標準キャラ",
+        accentTextClass: "text-rose-300",
+        maxSpeedMult: null,
+        speedMultStep: 0.5,
+        launchSpeedMult: 1.0,
+        launchLiftBonus: 0,
+        airLiftBoost: -85,
+        landingMatAssist: 1.00,
+        bodyScaleX: 1.0,
+        shoulderScaleX: 1.0,
+        limbScale: 1.0,
+        suitColor: "#e11d48",
+        suitStroke: "#fda4af",
+        headbandColor: "#facc15"
+      },
+      power: {
+        id: "power",
+        name: "パワーキャラ",
+        badge: "💪 パワーキャラ",
+        accentTextClass: "text-amber-300",
+        maxSpeedMult: null,
+        speedMultStep: 0.3,
+        launchSpeedMult: 1.15,
+        launchLiftBonus: -54,
+        airLiftBoost: -115,
+        landingMatAssist: 1.18,
+        bodyScaleX: 1.38,
+        shoulderScaleX: 1.42,
+        limbScale: 1.24,
+        suitColor: "#d97706",
+        suitStroke: "#fde68a",
+        headbandColor: "#fb7185"
+      }
+    };
+
+    const $ = (id) => {
+      try {
+        return typeof document !== "undefined" ? document.getElementById(id) : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    let selectedCharacterId = "standard";
+    try {
+      const savedChar = localStorage.getItem(CHAR_SAVE_KEY);
+      if (savedChar && CHARACTER_PROFILES[savedChar]) {
+        selectedCharacterId = savedChar;
+      }
+    } catch (_) {}
+
+    function getCurrentCharacter() {
+      return CHARACTER_PROFILES[selectedCharacterId] || CHARACTER_PROFILES.standard;
+    }
+
+    function updateCharacterSelectionUI() {
+      const profile = getCurrentCharacter();
+      if ($("selectedCharSummary")) {
+        $("selectedCharSummary").textContent = profile.badge;
+      }
+      document.querySelectorAll(".char-select-card").forEach((btn) => {
+        const active = btn.getAttribute("data-char") === profile.id;
+        btn.classList.toggle("border-amber-400", active);
+        btn.classList.toggle("bg-slate-800/95", active);
+        btn.classList.toggle("ring-2", active);
+        btn.classList.toggle("ring-amber-400/50", active);
+        btn.classList.toggle("border-slate-700", !active);
+        btn.classList.toggle("bg-slate-900/90", !active);
+      });
+      if ($("hudCharBadge")) {
+        $("hudCharBadge").textContent = profile.badge;
+        $("hudCharBadge").className = `font-black text-[11px] sm:text-xs truncate ${profile.accentTextClass}`;
+      }
+    }
+
+    function selectCharacter(charId) {
+      if (!CHARACTER_PROFILES[charId]) return;
+      selectedCharacterId = charId;
+      try {
+        localStorage.setItem(CHAR_SAVE_KEY, charId);
+      } catch (_) {}
+      updateCharacterSelectionUI();
+      updateHUD();
+      drawScene();
+    }
 
     function loadSavedBest() {
       try {
@@ -413,70 +566,22 @@
     function refreshNicknamePreview() {
       const previewEl = $("resolvedNicknamePreview");
       const inputEl = $("nicknameInput");
+      if (!previewEl) return;
       const raw = inputEl ? inputEl.value.trim() : "";
       const activeName = getActiveNickname();
-
-      if (previewEl) {
-        if (raw.length > 0) {
-          previewEl.textContent = `使用名: ${raw.slice(0, 16)}`;
-        } else {
-          previewEl.textContent = `使用名: ${activeName}（自動）`;
-        }
-      }
-
-      const playPlayerEl = $("playActivePlayerName");
-      if (playPlayerEl) {
-        playPlayerEl.textContent = activeName;
+      if (raw.length > 0) {
+        previewEl.textContent = `使用名: ${raw.slice(0, 16)}`;
+      } else {
+        previewEl.textContent = `使用名: ${activeName}（自動）`;
       }
     }
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
-
-    function renderPlayRanking(entries, emptyMsg) {
-      const playList = $("playRankingList");
-      if (!playList) return;
-      if (!Array.isArray(entries) || entries.length === 0) {
-        playList.innerHTML = `<div class="text-slate-400 text-[11px]">${escapeHtml(emptyMsg)}</div>`;
-        return;
-      }
-      playList.innerHTML = entries.slice(0, 3).map((item, idx) => {
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
-        const sc = Number(item.score || 0).toFixed(1);
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-950/75 px-2 py-0.5 rounded-lg">
-            <span class="truncate"><strong class="text-amber-300 mr-1">${medal}</strong>${escapeHtml(item.nickname || "大車輪チャレンジャー")}</span>
-            <span class="font-war font-bold text-emerald-300 shrink-0">${sc}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function fetchPlayRanking() {
-      const statusEl = $("onlineSyncStatus");
-      const endpoint = ONLINE_RANKING_URL || PLAY_COUNT_WEBHOOK_URL;
-      if (!endpoint) {
-        renderPlayRanking([], "GAS URL未設定");
-        if (statusEl) statusEl.textContent = "ローカル表示";
-        return;
-      }
-      if (statusEl) statusEl.textContent = "ランキング取得中...";
-      try {
-        const sep = endpoint.includes("?") ? "&" : "?";
-        const res = await fetch(`${endpoint}${sep}action=ranking&_t=${Date.now()}`, { method: "GET" });
-        const data = await res.json();
-        const entries = data && Array.isArray(data.entries) ? data.entries.slice(0, 3) : [];
-        renderPlayRanking(entries, "まだオンライン記録がありません");
-        if (statusEl) statusEl.textContent = "最新ランキング取得済み";
-      } catch (_) {
-        renderPlayRanking([], "ランキングに接続できませんでした");
-        if (statusEl) statusEl.textContent = "オフライン / 接続不可";
-      }
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function sendPlayStartCountOnce() {
@@ -491,6 +596,7 @@
             event: "play_started",
             game: "wheel_boost",
             nickname: getActiveNickname(),
+            character: getCurrentCharacter().name,
             timestamp: new Date().toISOString()
           })
         }).catch(() => {});
@@ -526,6 +632,7 @@
             event: "match_finished",
             game: "wheel_boost",
             nickname,
+            character: getCurrentCharacter().name,
             score: Math.round(finalScore * 10) / 10,
             maxTurns: Math.round(maxTurns * 10) / 10,
             timestamp: new Date().toISOString()
@@ -539,8 +646,7 @@
         const data = await res.json();
         const entries = Array.isArray(data.entries) ? data.entries : [];
         if (entries.length > 0 && listEl) {
-          const top3 = entries.slice(0, 3);
-          listEl.innerHTML = top3.map((entry, idx) => {
+          listEl.innerHTML = entries.slice(0, 3).map((entry, idx) => {
             const name = escapeHtml(String(entry.nickname || "チャレンジャー").slice(0, 16));
             const sc = Number(entry.score);
             const scoreStr = Number.isFinite(sc) ? sc.toFixed(1) : "0.0";
@@ -551,7 +657,6 @@
               </div>
             `;
           }).join("");
-          renderPlayRanking(top3, "まだオンライン記録がありません");
           if (statusEl) statusEl.textContent = "更新完了";
         } else {
           if (statusEl) statusEl.textContent = "記録反映待ち";
@@ -572,13 +677,30 @@
       initialOmega: 8.4,
       baseDrive: 8.2,
       minOmega: 6.0,
-      maxOmega: 25.0,
       boostStep: 3.1,
       airBoostSpin: Math.PI * 2.8,
       turnBonusRate: 1.05,
       minSpinLimit: 30,
       maxSpinLimit: 50
     };
+
+    function rollWeightedSpinLimit() {
+      const r = Math.random();
+      let minVal = 30;
+      let maxVal = 40;
+      if (r < 0.30) {
+        minVal = 30;
+        maxVal = 40;
+      } else if (r < 0.90) {
+        minVal = 40;
+        maxVal = 45;
+      } else {
+        minVal = 45;
+        maxVal = 50;
+      }
+      const rolled = minVal + Math.random() * (maxVal - minVal);
+      return Math.round(rolled * 10) / 10;
+    }
 
     const SoundEngine = {
       ctx: null,
@@ -662,9 +784,8 @@
       }
     };
 
-    const $ = (id) => document.getElementById(id);
     const canvas = $("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas && typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
 
     let viewW = 600;
     let viewH = 360;
@@ -678,7 +799,7 @@
 
     function resizeCanvas() {
       const container = $("arenaContainer");
-      if (!container) return;
+      if (!container || !canvas || !ctx) return;
       const rect = container.getBoundingClientRect();
       viewW = Math.max(280, Math.floor(rect.width));
       viewH = Math.max(240, Math.floor(rect.height));
@@ -746,11 +867,54 @@
       shakeTimer: 0
     };
 
+    let adsenseInitialized = false;
+    function renderGoogleAdSense() {
+      const containers = [$("startAdContainer"), $("resultAdContainer")].filter(Boolean);
+      if (containers.length === 0) return;
+
+      const hasValidConfig =
+        ADSENSE_CONFIG.enabled &&
+        /^ca-pub-\d{10,}$/.test(ADSENSE_CONFIG.client) &&
+        /^\d+$/.test(String(ADSENSE_CONFIG.slot || "").trim());
+
+      containers.forEach((container, idx) => {
+        if (!hasValidConfig) {
+          container.innerHTML = `<span class="text-[11px] text-slate-400">広告枠（ADSENSE_CONFIG またはバナーHTMLを設定すると表示されます）</span>`;
+          return;
+        }
+
+        if (!container.dataset.adsenseInjected) {
+          container.innerHTML = `
+            <!-- 大車輪ブースト 広告枠 ${idx + 1} -->
+            <ins class="adsbygoogle"
+                 style="display:block; width:100%;"
+                 data-ad-client="${escapeHtml(ADSENSE_CONFIG.client)}"
+                 data-ad-slot="${escapeHtml(String(ADSENSE_CONFIG.slot).trim())}"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+          `;
+          container.dataset.adsenseInjected = "1";
+        }
+      });
+
+      if (!hasValidConfig) return;
+
+      adsenseInitialized = true;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (err) {
+        console.warn("AdSense push skipped:", err);
+      }
+    }
+
     function showPanel(panelId) {
       ["startPanel", "playPanel", "resultPanel"].forEach((id) => {
         const el = $(id);
         if (el) el.classList.toggle("hidden", id !== panelId);
       });
+      if (panelId === "startPanel" || panelId === "resultPanel") {
+        renderGoogleAdSense();
+      }
       if (panelId === "playPanel") {
         requestAnimationFrame(() => {
           resizeCanvas();
@@ -768,6 +932,7 @@
     function goToStartScreen() {
       game.phase = "ready";
       game.omega = 0;
+      updateCharacterSelectionUI();
       refreshNicknamePreview();
       showPanel("startPanel");
     }
@@ -793,9 +958,9 @@
       cameraState.altitudeMeters = 0;
       cameraState.offTop = false;
 
+      updateCharacterSelectionUI();
       refreshNicknamePreview();
       sendPlayStartCountOnce();
-      fetchPlayRanking();
       showPanel("playPanel");
       resizeCanvas();
       resetGymnastToBar();
@@ -821,15 +986,17 @@
       const box = $("scorePopupBox");
       if (!overlay || !box) return;
 
-      $("scorePopupRank").textContent = rankText;
-      $("scorePopupRank").className = isFail
-        ? "text-xs sm:text-sm font-black text-rose-400 tracking-widest"
-        : isPerfect
-          ? "text-xs sm:text-sm font-black text-amber-300 tracking-widest"
-          : "text-xs sm:text-sm font-black text-sky-300 tracking-widest";
+      if ($("scorePopupRank")) {
+        $("scorePopupRank").textContent = rankText;
+        $("scorePopupRank").className = isFail
+          ? "text-xs sm:text-sm font-black text-rose-400 tracking-widest"
+          : isPerfect
+            ? "text-xs sm:text-sm font-black text-amber-300 tracking-widest"
+            : "text-xs sm:text-sm font-black text-sky-300 tracking-widest";
+      }
 
-      $("scorePopupNum").textContent = scoreText;
-      $("scorePopupDetail").textContent = detailText;
+      if ($("scorePopupNum")) $("scorePopupNum").textContent = scoreText;
+      if ($("scorePopupDetail")) $("scorePopupDetail").textContent = detailText;
       box.className = `px-6 py-3.5 rounded-3xl bg-slate-950/90 border-2 ${
         isFail ? "border-rose-500" : isPerfect ? "border-amber-400" : "border-sky-400"
       } text-center shadow-2xl score-pop-active`;
@@ -851,7 +1018,7 @@
       game.completedTurns = 0;
       game.boostCount = 0;
       game.boostUsedThisJump = false;
-      game.spinLimit = Math.round((SPIN_CONFIG.minSpinLimit + Math.random() * (SPIN_CONFIG.maxSpinLimit - SPIN_CONFIG.minSpinLimit)) * 10) / 10;
+      game.spinLimit = rollWeightedSpinLimit();
 
       const center = getGymnastCenterOnBar(g, game.angle);
       game.worldX = center.x;
@@ -876,66 +1043,88 @@
     function updateControlsUI() {
       const mainBtn = $("mainActionBtn");
       const boostBtn = $("boostBtn");
+      const mainLabel = $("mainBtnLabel");
+      const boostLabel = $("boostBtnLabel");
       const guide = $("phaseGuideBadge");
       const hint = $("controlHintText");
       if (!mainBtn || !boostBtn || !guide || !hint) return;
 
       if (game.phase === "ready") {
         mainBtn.disabled = false;
-        mainBtn.textContent = "🔴 赤ボタンで大車輪スタート！";
+        mainBtn.textContent = "";
+        if (mainLabel) mainLabel.textContent = "赤：スタート";
         boostBtn.disabled = true;
+        boostBtn.textContent = "";
+        if (boostLabel) boostLabel.textContent = "黄：加速（待機中）";
         guide.textContent = "待機中：赤いボタンを押して大車輪スタート！";
         hint.textContent = "① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転加速 → ③ 赤ボタンで放して着地マットへ！（場外は0点）";
       } else if (game.phase === "swinging") {
         mainBtn.disabled = false;
-        mainBtn.textContent = "🔴 赤ボタンで手を離す（放出）！";
+        mainBtn.textContent = "";
+        if (mainLabel) mainLabel.textContent = "赤：手を離す（放出）";
         boostBtn.disabled = false;
-        boostBtn.textContent = "🟡 回転加速ブースト！（連打OK）";
+        boostBtn.textContent = "";
+        if (boostLabel) boostLabel.textContent = "黄：回転加速";
         guide.textContent = "回転中：黄色ボタンで回転加速！狙いのタイミングで赤ボタンを離せ！";
-        hint.textContent = "回転が速いほど飛距離＆回転ボーナスがアップ！マットを狙って放そう（場外は0点）";
+        hint.textContent = "黄色ボタンを押すほど回転加速！マットを狙って放そう（場外は0点）";
       } else if (game.phase === "airborne") {
         mainBtn.disabled = true;
-        mainBtn.textContent = "空中飛行中…着地マットを狙え！";
+        mainBtn.textContent = "";
+        if (mainLabel) mainLabel.textContent = "赤：飛行中";
         boostBtn.disabled = game.boostUsedThisJump;
-        boostBtn.textContent = game.boostUsedThisJump ? "🟡 ひねり使用済み" : "🟡 空中ひねりブースト！";
+        boostBtn.textContent = "";
+        if (boostLabel) {
+          boostLabel.textContent = game.boostUsedThisJump ? "黄：ひねり使用済み" : "黄：空中ひねり";
+        }
         guide.textContent = "飛行中：空中ひねり＆着地ゾーンへ誘導せよ！";
         hint.textContent = "着地マットの枠外（場外）に落ちると 0.0点 になります！";
       } else {
         mainBtn.disabled = true;
-        mainBtn.textContent = "着地判定中…";
+        mainBtn.textContent = "";
+        if (mainLabel) mainLabel.textContent = "赤：判定中";
         boostBtn.disabled = true;
+        boostBtn.textContent = "";
+        if (boostLabel) boostLabel.textContent = "黄：判定中";
         guide.textContent = "着地判定中…次の試技へ準備中";
       }
     }
 
     function updateHUD() {
-      const roundTitle = GAME_CONFIG.roundLabels[game.round - 1] || `第${game.round}試技`;
-      const roundLabel = `${roundTitle} ${Math.min(game.round, GAME_CONFIG.maxRounds)}/${GAME_CONFIG.maxRounds}`;
+      try {
+        const roundTitle = GAME_CONFIG.roundLabels[game.round - 1] || `第${game.round}試技`;
+        const roundLabel = `${roundTitle} ${Math.min(game.round, GAME_CONFIG.maxRounds)}/${GAME_CONFIG.maxRounds}`;
 
-      $("hudRound").textContent = roundLabel;
+        if ($("hudRound")) $("hudRound").textContent = roundLabel;
 
-      const activeTurns = game.accumulatedAngle / (Math.PI * 2);
-      $("hudRotations").textContent = `${activeTurns.toFixed(1)} 回転`;
-      $("hudLastScore").textContent = game.lastScoreText;
-      $("hudTotalBest").textContent = `${game.totalScore.toFixed(1)} / ${game.bestScore.toFixed(1)}`;
-      $("comboBadge").textContent = `連続成功 ${game.streak}`;
+        const activeTurns = game.accumulatedAngle / (Math.PI * 2);
+        if ($("hudRotations")) $("hudRotations").textContent = `${activeTurns.toFixed(1)} 回転`;
+        if ($("hudLastScore")) $("hudLastScore").textContent = game.lastScoreText;
+        if ($("hudTotalBest")) $("hudTotalBest").textContent = `${game.totalScore.toFixed(1)} / ${game.bestScore.toFixed(1)}`;
+        if ($("comboBadge")) $("comboBadge").textContent = `連続成功 ${game.streak}`;
 
-      const g = getRigGeometry();
-      const roundedActiveTurns = Math.round(activeTurns * 10) / 10;
-      const previewTurnBonus = Math.round(roundedActiveTurns * SPIN_CONFIG.turnBonusRate * 10) / 10;
-      $("liveTurnBonus").textContent = `🌀 回転ボーナス: +${previewTurnBonus.toFixed(1)}pt（${roundedActiveTurns.toFixed(1)}回転）`;
+        const g = getRigGeometry();
+        const roundedActiveTurns = Math.round(activeTurns * 10) / 10;
+        const previewTurnBonus = Math.round(roundedActiveTurns * SPIN_CONFIG.turnBonusRate * 10) / 10;
+        if ($("liveTurnBonus")) {
+          $("liveTurnBonus").textContent = `🌀 回転ボーナス: +${previewTurnBonus.toFixed(1)}pt（${roundedActiveTurns.toFixed(1)}回転）`;
+        }
 
-      if (game.phase === "airborne") {
-        const peakMeters = Math.round((game.peakRisePx / 28) * 10) / 10;
-        const distFromCenter = Math.abs(game.worldX - g.centerX);
-        const accuracyRatio = Math.max(0, Math.min(1, 1 - distFromCenter / (g.matWidth * 0.5)));
-        const estPeakPt = Math.min(6.0, Math.round((game.peakRisePx / 135) * 3.2 * 10) / 10);
-        $("liveDistBonus").textContent = `🎯 最高到達 +${peakMeters.toFixed(1)}m (+${estPeakPt.toFixed(1)}pt) ／ 中央度 ${Math.round(accuracyRatio * 100)}%`;
-      } else if (game.phase === "swinging") {
-        const speedMult = (game.omega / SPIN_CONFIG.initialOmega).toFixed(1);
-        $("liveDistBonus").textContent = `🚀 回転勢い ${speedMult}x → 高く打ち上げて中央狙い！`;
-      } else {
-        $("liveDistBonus").textContent = `🎯 場外着地は絶対 0.0pt ／ 最高到達点が高いほど高得点`;
+        if ($("liveDistBonus")) {
+          if (game.phase === "airborne") {
+            const peakMeters = Math.round((game.peakRisePx / 28) * 10) / 10;
+            const distFromCenter = Math.abs(game.worldX - g.centerX);
+            const accuracyRatio = Math.max(0, Math.min(1, 1 - distFromCenter / (g.matWidth * 0.5)));
+            const estPeakPt = Math.min(6.0, Math.round((game.peakRisePx / 135) * 3.2 * 10) / 10);
+            $("liveDistBonus").textContent = `🎯 最高到達 +${peakMeters.toFixed(1)}m (+${estPeakPt.toFixed(1)}pt) ／ 中央度 ${Math.round(accuracyRatio * 100)}%`;
+          } else if (game.phase === "swinging") {
+            const speedMult = (game.omega / SPIN_CONFIG.initialOmega).toFixed(1);
+            $("liveDistBonus").textContent = `🚀 回転勢い ${speedMult}x → 高く打ち上げて中央狙い！`;
+          } else {
+            $("liveDistBonus").textContent = `🎯 場外着地は絶対 0.0pt ／ 最高到達点が高いほど高得点`;
+          }
+        }
+      } catch (err) {
+        console.error("updateHUD error:", err);
       }
     }
 
@@ -949,7 +1138,7 @@
         game.boostUsedThisJump = false;
         game.omega = SPIN_CONFIG.initialOmega * GAME_CONFIG.speedScale * diffBoost;
         SoundEngine.buttonPress(false);
-        triggerCutIn("大車輪スタート！回転を溜めろ！");
+        triggerCutIn("大車輪スタート！黄色ボタンで加速！");
         updateControlsUI();
       } else if (game.phase === "swinging") {
         releaseFromBar();
@@ -958,14 +1147,24 @@
 
     function handleBoostAction() {
       SoundEngine.unlock();
+      const charProfile = getCurrentCharacter();
       if (game.phase === "swinging") {
-        game.omega = Math.min(SPIN_CONFIG.maxOmega, game.omega + SPIN_CONFIG.boostStep);
+        const diffBoost = 1 + (game.round - 1) * 0.06;
+        const baseStartOmega = SPIN_CONFIG.initialOmega * GAME_CONFIG.speedScale * diffBoost;
+        const currentMult = Math.max(0, game.omega) / Math.max(0.001, baseStartOmega);
+        let nextMult = currentMult + (charProfile.speedMultStep || 0.5);
+        if (typeof charProfile.maxSpeedMult === "number") {
+          nextMult = Math.min(charProfile.maxSpeedMult, nextMult);
+        }
+        game.omega = baseStartOmega * nextMult;
+        game.boostCount += 1;
         SoundEngine.buttonPress(true);
-        triggerCutIn("超高速大車輪加速！！", "from-amber-500/95 via-yellow-400/95 to-amber-500/95");
+        triggerCutIn(`回転勢い +${(charProfile.speedMultStep || 0.5).toFixed(1)}x（現在 ${nextMult.toFixed(1)}x）！`, "from-amber-500/95 via-yellow-400/95 to-amber-500/95");
+        updateHUD();
       } else if (game.phase === "airborne" && !game.boostUsedThisJump) {
         game.boostUsedThisJump = true;
         game.airSpinRate = 0;
-        game.vy -= 85;
+        game.vy += charProfile.airLiftBoost;
         SoundEngine.buttonPress(true);
         triggerCutIn("ウルトラ空中ひねり！！", "from-sky-600/95 via-indigo-500/95 to-sky-600/95");
         updateControlsUI();
@@ -975,6 +1174,7 @@
     function releaseFromBar() {
       const g = getRigGeometry();
       const center = getGymnastCenterOnBar(g, game.angle);
+      const charProfile = getCurrentCharacter();
 
       game.worldX = center.x;
       game.worldY = center.y;
@@ -985,9 +1185,12 @@
       const rawVx = Math.cos(game.angle) * tangentialSpeed * 0.74;
       const rawVy = Math.sin(game.angle) * tangentialSpeed * 0.74;
 
-      const speedRatio = Math.max(0.8, Math.min(2.6, game.omega / SPIN_CONFIG.initialOmega));
-      game.vx = Math.max(65, Math.min(410, rawVx + 82 * speedRatio));
-      game.vy = Math.min(-160, rawVy - 235 * Math.min(1.45, 0.85 + speedRatio * 0.25));
+      const speedRatio = Math.max(0.8, Math.min(2.8, game.omega / SPIN_CONFIG.initialOmega));
+      const baseVx = Math.max(65, Math.min(430, rawVx + 82 * speedRatio));
+      const baseVy = Math.min(-160, rawVy - 235 * Math.min(1.45, 0.85 + speedRatio * 0.25));
+
+      game.vx = baseVx * charProfile.launchSpeedMult;
+      game.vy = baseVy + charProfile.launchLiftBonus;
 
       game.airAngle = game.angle;
       game.airSpinRate = 0;
@@ -1002,7 +1205,8 @@
 
     function evaluateLanding(landX, forceOutOfBounds = false) {
       const g = getRigGeometry();
-      const halfMat = g.matWidth * 0.5;
+      const charProfile = getCurrentCharacter();
+      const halfMat = g.matWidth * 0.5 * charProfile.landingMatAssist;
       const matLeft = g.centerX - halfMat;
       const matRight = g.centerX + halfMat;
       const distFromCenter = Math.abs(landX - g.centerX);
@@ -1114,7 +1318,8 @@
         setTimeout(() => finishMatch(), 1350);
       } else {
         setTimeout(() => {
-          if ($("playPanel") && !$("playPanel").classList.contains("hidden")) {
+          const playPanel = $("playPanel");
+          if (playPanel && !playPanel.classList.contains("hidden")) {
             game.round += 1;
             resetGymnastToBar();
           }
@@ -1145,13 +1350,15 @@
         headline = "着地マットを攻略せよ！";
       }
 
-      $("resultMedalBadge").textContent = medalText;
-      $("resultHeadline").textContent = headline;
-      $("resultSubText").textContent =
-        `名前: ${getActiveNickname()} ／ 全${game.attempts.length}回試技（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
-      $("resTotalScore").textContent = game.totalScore.toFixed(1);
-      $("resBestScore").textContent = game.bestScore.toFixed(1);
-      $("resMaxTurns").textContent = `${game.maxRotations.toFixed(1)}回転`;
+      if ($("resultMedalBadge")) $("resultMedalBadge").textContent = medalText;
+      if ($("resultHeadline")) $("resultHeadline").textContent = headline;
+      if ($("resultSubText")) {
+        $("resultSubText").textContent =
+          `名前: ${getActiveNickname()}（${getCurrentCharacter().name}） ／ 全${game.attempts.length}回試技（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
+      }
+      if ($("resTotalScore")) $("resTotalScore").textContent = game.totalScore.toFixed(1);
+      if ($("resBestScore")) $("resBestScore").textContent = game.bestScore.toFixed(1);
+      if ($("resMaxTurns")) $("resMaxTurns").textContent = `${game.maxRotations.toFixed(1)}回転`;
 
       const listEl = $("attemptHistoryList");
       if (listEl) {
@@ -1202,247 +1409,258 @@
     }
 
     function updatePhysics(dt) {
-      if (game.shakeTimer > 0) {
-        game.shakeTimer = Math.max(0, game.shakeTimer - dt);
-      }
+      try {
+        if (!Number.isFinite(dt) || dt <= 0) return;
 
-      if (game.landingMarker && game.landingMarker.alpha > 0) {
-        game.landingMarker.alpha = Math.max(0, game.landingMarker.alpha - dt * 0.18);
-      }
-
-      const g = getRigGeometry();
-
-      if (game.phase === "ready") {
-        const center = getGymnastCenterOnBar(g, game.angle);
-        game.worldX = center.x;
-        game.worldY = center.y;
-      } else if (game.phase === "swinging") {
-        const gravityAssist = -5.8 * Math.sin(game.angle);
-        game.omega += (SPIN_CONFIG.baseDrive * GAME_CONFIG.speedScale * 0.45 + gravityAssist) * dt;
-        game.omega = Math.max(SPIN_CONFIG.minOmega, Math.min(SPIN_CONFIG.maxOmega, game.omega));
-
-        const prevAngle = game.angle;
-        game.angle += game.omega * dt;
-        const deltaAngle = game.angle - prevAngle;
-        game.accumulatedAngle += Math.abs(deltaAngle);
-
-        const currentTurns = game.accumulatedAngle / (Math.PI * 2);
-        if (currentTurns > game.spinLimit) {
-          game.vx = Math.cos(game.angle) * 180;
-          game.vy = -120;
-          game.airAngle = game.angle;
-          game.airSpinRate = 0;
-          evaluateLanding(game.worldX, true);
-          updateCamera(dt, g);
-          return;
+        if (game.shakeTimer > 0) {
+          game.shakeTimer = Math.max(0, game.shakeTimer - dt);
         }
 
-        const turnsNow = Math.floor(game.accumulatedAngle / (Math.PI * 2));
-        if (turnsNow > game.completedTurns) {
-          game.completedTurns = turnsNow;
-          SoundEngine.whoosh(turnsNow);
-          if (turnsNow === 3) {
-            triggerCutIn("3回転突破！大車輪加速！");
-          } else if (turnsNow === 5) {
-            triggerCutIn("5回転超え！超高速大車輪！！");
-          } else if (turnsNow === 8) {
-            triggerCutIn("8回転達成！限界突破スピン！！", "from-fuchsia-600/95 via-amber-500/95 to-fuchsia-600/95");
+        if (game.landingMarker && game.landingMarker.alpha > 0) {
+          game.landingMarker.alpha = Math.max(0, game.landingMarker.alpha - dt * 0.18);
+        }
+
+        const g = getRigGeometry();
+
+        if (game.phase === "ready") {
+          const center = getGymnastCenterOnBar(g, game.angle);
+          game.worldX = center.x;
+          game.worldY = center.y;
+        } else if (game.phase === "swinging") {
+          const gravityAssist = -5.8 * Math.sin(game.angle);
+          game.omega += gravityAssist * dt;
+          game.omega = Math.max(SPIN_CONFIG.minOmega, game.omega);
+
+          const prevAngle = game.angle;
+          game.angle += game.omega * dt;
+          const deltaAngle = game.angle - prevAngle;
+          game.accumulatedAngle += Math.abs(deltaAngle);
+
+          const currentTurns = game.accumulatedAngle / (Math.PI * 2);
+          if (currentTurns > game.spinLimit) {
+            game.vx = Math.cos(game.angle) * 180;
+            game.vy = -120;
+            game.airAngle = game.angle;
+            game.airSpinRate = 0;
+            evaluateLanding(game.worldX, true);
+            updateCamera(dt, g);
+            return;
+          }
+
+          const turnsNow = Math.floor(game.accumulatedAngle / (Math.PI * 2));
+          if (turnsNow > game.completedTurns) {
+            game.completedTurns = turnsNow;
+            SoundEngine.whoosh(turnsNow);
+            if (turnsNow === 3) {
+              triggerCutIn("3回転突破！大車輪加速！");
+            } else if (turnsNow === 5) {
+              triggerCutIn("5回転超え！超高速大車輪！！");
+            } else if (turnsNow === 8) {
+              triggerCutIn("8回転達成！限界突破スピン！！", "from-fuchsia-600/95 via-amber-500/95 to-fuchsia-600/95");
+            }
+          }
+
+          const center = getGymnastCenterOnBar(g, game.angle);
+          game.worldX = center.x;
+          game.worldY = center.y;
+          updateHUD();
+        } else if (game.phase === "airborne") {
+          const gravity = 820;
+          game.vy += gravity * dt;
+          game.worldX += game.vx * dt;
+          game.worldY += game.vy * dt;
+          game.peakRisePx = Math.max(game.peakRisePx, g.barY - game.worldY);
+          game.airAngle += game.airSpinRate * dt;
+          game.airTurns = 0;
+
+          const totalAirTurns = game.accumulatedAngle / (Math.PI * 2);
+          if (totalAirTurns > game.spinLimit) {
+            evaluateLanding(game.worldX, true);
+            updateCamera(dt, g);
+            return;
+          }
+
+          const wallMargin = 18;
+          const leftWallX = wallMargin;
+          const rightWallX = viewW - wallMargin;
+          if (game.worldX <= leftWallX) {
+            game.worldX = leftWallX;
+            game.vx = Math.abs(game.vx) * 0.82;
+            SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
+          } else if (game.worldX >= rightWallX) {
+            game.worldX = rightWallX;
+            game.vx = -Math.abs(game.vx) * 0.82;
+            SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
+          }
+
+          updateHUD();
+
+          const footLevelY = game.worldY + 34;
+          if (game.vy > 0 && footLevelY >= g.matY) {
+            game.worldY = g.matY - 34;
+            evaluateLanding(game.worldX, false);
           }
         }
 
-        const center = getGymnastCenterOnBar(g, game.angle);
-        game.worldX = center.x;
-        game.worldY = center.y;
-        updateHUD();
-      } else if (game.phase === "airborne") {
-        const gravity = 820;
-        game.vy += gravity * dt;
-        game.worldX += game.vx * dt;
-        game.worldY += game.vy * dt;
-        game.peakRisePx = Math.max(game.peakRisePx, g.barY - game.worldY);
-        game.airAngle += game.airSpinRate * dt;
-        game.airTurns = 0;
-
-        const totalAirTurns = game.accumulatedAngle / (Math.PI * 2);
-        if (totalAirTurns > game.spinLimit) {
-          evaluateLanding(game.worldX, true);
-          updateCamera(dt, g);
-          return;
-        }
-
-        const wallMargin = 18;
-        const leftWallX = wallMargin;
-        const rightWallX = viewW - wallMargin;
-        if (game.worldX <= leftWallX) {
-          game.worldX = leftWallX;
-          game.vx = Math.abs(game.vx) * 0.82;
-          SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
-        } else if (game.worldX >= rightWallX) {
-          game.worldX = rightWallX;
-          game.vx = -Math.abs(game.vx) * 0.82;
-          SoundEngine.whoosh(Math.max(1, Math.floor(totalAirTurns)));
-        }
-
-        updateHUD();
-
-        const footLevelY = game.worldY + 34;
-        if (game.vy > 0 && footLevelY >= g.matY) {
-          game.worldY = g.matY - 34;
-          evaluateLanding(game.worldX, false);
-        }
+        updateCamera(dt, g);
+      } catch (err) {
+        console.error("updatePhysics error:", err);
       }
-
-      updateCamera(dt, g);
     }
 
     function drawScene() {
-      const g = getRigGeometry();
-      ctx.save();
-
-      if (game.shakeTimer > 0) {
-        const mag = game.shakeTimer * 18;
-        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-      }
-
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
-      bgGrad.addColorStop(0, "#1e3a8a");
-      bgGrad.addColorStop(0.55, "#172554");
-      bgGrad.addColorStop(1, "#090d16");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, viewW, viewH);
-
-      const sideWallMargin = 18;
-      ctx.save();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(sideWallMargin, -4000);
-      ctx.lineTo(sideWallMargin, viewH + 200);
-      ctx.moveTo(viewW - sideWallMargin, -4000);
-      ctx.lineTo(viewW - sideWallMargin, viewH + 200);
-      ctx.stroke();
-      ctx.restore();
-
-      const spotGrad = ctx.createRadialGradient(g.centerX, g.barY, 10, g.centerX, g.barY, viewW * 0.65);
-      spotGrad.addColorStop(0, "rgba(253, 224, 71, 0.22)");
-      spotGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.08)");
-      spotGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
-      ctx.fillStyle = spotGrad;
-      ctx.fillRect(0, 0, viewW, viewH);
-
-      ctx.save();
-      ctx.translate(g.centerX * (1 - cameraState.zoom), g.barY * (1 - cameraState.zoom) + cameraState.offsetY);
-      ctx.scale(cameraState.zoom, cameraState.zoom);
-
-      ctx.beginPath();
-      ctx.arc(g.centerX, g.barY, g.armRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = game.phase === "swinging" ? "rgba(250, 204, 21, 0.35)" : "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const baseTop = g.matY + 6;
-      const baseHeight = Math.max(44, viewH - baseTop - 8);
-      const baseWidth = g.pillarSpan + 90;
-      const baseLeft = g.centerX - baseWidth * 0.5;
-
-      const baseGrad = ctx.createLinearGradient(0, baseTop, 0, baseTop + baseHeight);
-      baseGrad.addColorStop(0, "#2563eb");
-      baseGrad.addColorStop(1, "#1e3a8a");
-      ctx.fillStyle = baseGrad;
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 2;
-      roundRectPath(ctx, baseLeft, baseTop, baseWidth, baseHeight, 14);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(g.leftPillarX, g.barY + 12);
-      ctx.lineTo(baseLeft + 14, baseTop + 4);
-      ctx.moveTo(g.rightPillarX, g.barY + 12);
-      ctx.lineTo(baseLeft + baseWidth - 14, baseTop + 4);
-      ctx.stroke();
-
-      const pillarW = 12;
-      const pillarTop = g.barY - 10;
-      const pillarH = baseTop - pillarTop + 6;
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 1.5;
-      roundRectPath(ctx, g.leftPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
-      ctx.fill();
-      ctx.stroke();
-      roundRectPath(ctx, g.rightPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      const matLeft = g.centerX - g.matWidth * 0.5;
-      const matH = 14;
-      ctx.fillStyle = "#facc15";
-      roundRectPath(ctx, matLeft - 4, g.matY - 2, g.matWidth + 8, matH + 4, 6);
-      ctx.fill();
-
-      const segW = g.matWidth / 3;
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(matLeft, g.matY, segW, matH);
-      ctx.fillStyle = "#d8b4fe";
-      ctx.fillRect(matLeft + segW, g.matY, segW, matH);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(matLeft + segW * 2, g.matY, segW, matH);
-
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(g.centerX - 3, g.matY - 2, 6, matH + 4);
-
-      ctx.fillStyle = "#fde047";
-      ctx.font = "900 10px Orbitron, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("10.0 CENTER", g.centerX, g.matY - 7);
-
-      if (game.landingMarker && game.landingMarker.alpha > 0) {
+      try {
+        if (!canvas || !ctx) return;
+        const g = getRigGeometry();
         ctx.save();
-        ctx.globalAlpha = game.landingMarker.alpha;
-        ctx.fillStyle = game.landingMarker.isFail ? "#fb7185" : "#34d399";
+
+        if (game.shakeTimer > 0) {
+          const mag = game.shakeTimer * 18;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        bgGrad.addColorStop(0, "#1e3a8a");
+        bgGrad.addColorStop(0.55, "#172554");
+        bgGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const sideWallMargin = 18;
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
         ctx.beginPath();
-        ctx.arc(game.landingMarker.x, g.matY - 4, 6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(sideWallMargin, -4000);
+        ctx.lineTo(sideWallMargin, viewH + 200);
+        ctx.moveTo(viewW - sideWallMargin, -4000);
+        ctx.lineTo(viewW - sideWallMargin, viewH + 200);
+        ctx.stroke();
         ctx.restore();
-      }
 
-      drawGymnast(g);
+        const spotGrad = ctx.createRadialGradient(g.centerX, g.barY, 10, g.centerX, g.barY, viewW * 0.65);
+        spotGrad.addColorStop(0, "rgba(253, 224, 71, 0.22)");
+        spotGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.08)");
+        spotGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+        ctx.fillStyle = spotGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1.5;
-      roundRectPath(ctx, g.leftPillarX - 4, g.barY - 4, g.pillarSpan + 8, 8, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-
-      if (game.phase === "airborne" && (cameraState.altitudeMeters >= 1.5 || cameraState.offTop)) {
-        const badgeX = Math.max(64, Math.min(viewW - 64, game.worldX));
-        const badgeY = 18;
         ctx.save();
-        ctx.fillStyle = cameraState.offTop ? "rgba(245, 158, 11, 0.95)" : "rgba(15, 23, 42, 0.88)";
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.5;
-        roundRectPath(ctx, badgeX - 54, badgeY - 12, 108, 22, 11);
+        ctx.translate(g.centerX * (1 - cameraState.zoom), g.barY * (1 - cameraState.zoom) + cameraState.offsetY);
+        ctx.scale(cameraState.zoom, cameraState.zoom);
+
+        ctx.beginPath();
+        ctx.arc(g.centerX, g.barY, g.armRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = game.phase === "swinging" ? "rgba(250, 204, 21, 0.35)" : "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const baseTop = g.matY + 6;
+        const baseHeight = Math.max(44, viewH - baseTop - 8);
+        const baseWidth = g.pillarSpan + 90;
+        const baseLeft = g.centerX - baseWidth * 0.5;
+
+        const baseGrad = ctx.createLinearGradient(0, baseTop, 0, baseTop + baseHeight);
+        baseGrad.addColorStop(0, "#2563eb");
+        baseGrad.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = baseGrad;
+        ctx.strokeStyle = "#60a5fa";
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, baseLeft, baseTop, baseWidth, baseHeight, 14);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = cameraState.offTop ? "#0f172a" : "#fde047";
-        ctx.font = "900 11px Orbitron, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`▲ +${cameraState.altitudeMeters.toFixed(1)}m`, badgeX, badgeY - 1);
-        ctx.restore();
-      }
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(g.leftPillarX, g.barY + 12);
+        ctx.lineTo(baseLeft + 14, baseTop + 4);
+        ctx.moveTo(g.rightPillarX, g.barY + 12);
+        ctx.lineTo(baseLeft + baseWidth - 14, baseTop + 4);
+        ctx.stroke();
 
-      ctx.restore();
+        const pillarW = 12;
+        const pillarTop = g.barY - 10;
+        const pillarH = baseTop - pillarTop + 6;
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        roundRectPath(ctx, g.leftPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
+        ctx.fill();
+        ctx.stroke();
+        roundRectPath(ctx, g.rightPillarX - pillarW * 0.5, pillarTop, pillarW, pillarH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        const matLeft = g.centerX - g.matWidth * 0.5;
+        const matH = 14;
+        ctx.fillStyle = "#facc15";
+        roundRectPath(ctx, matLeft - 4, g.matY - 2, g.matWidth + 8, matH + 4, 6);
+        ctx.fill();
+
+        const segW = g.matWidth / 3;
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(matLeft, g.matY, segW, matH);
+        ctx.fillStyle = "#d8b4fe";
+        ctx.fillRect(matLeft + segW, g.matY, segW, matH);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(matLeft + segW * 2, g.matY, segW, matH);
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(g.centerX - 3, g.matY - 2, 6, matH + 4);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 10px Orbitron, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("10.0 CENTER", g.centerX, g.matY - 7);
+
+        if (game.landingMarker && game.landingMarker.alpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = game.landingMarker.alpha;
+          ctx.fillStyle = game.landingMarker.isFail ? "#fb7185" : "#34d399";
+          ctx.beginPath();
+          ctx.arc(game.landingMarker.x, g.matY - 4, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawGymnast(g);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.5;
+        roundRectPath(ctx, g.leftPillarX - 4, g.barY - 4, g.pillarSpan + 8, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (game.phase === "airborne" && (cameraState.altitudeMeters >= 1.5 || cameraState.offTop)) {
+          const badgeX = Math.max(64, Math.min(viewW - 64, game.worldX));
+          const badgeY = 18;
+          ctx.save();
+          ctx.fillStyle = cameraState.offTop ? "rgba(245, 158, 11, 0.95)" : "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 1.5;
+          roundRectPath(ctx, badgeX - 54, badgeY - 12, 108, 22, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = cameraState.offTop ? "#0f172a" : "#fde047";
+          ctx.font = "900 11px Orbitron, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`▲ +${cameraState.altitudeMeters.toFixed(1)}m`, badgeX, badgeY - 1);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      } catch (err) {
+        console.error("drawScene error:", err);
+      }
     }
 
     function roundRectPath(context, x, y, w, h, r) {
@@ -1457,7 +1675,9 @@
     }
 
     function drawGymnast(g) {
+      if (!ctx) return;
       ctx.save();
+      const charProfile = getCurrentCharacter();
       const centerX = game.worldX || g.centerX;
       const centerY = game.worldY || (g.barY + g.armRadius);
       const rotAngle = game.phase === "airborne" ? game.airAngle : (game.angle + Math.PI);
@@ -1467,63 +1687,71 @@
 
       if (game.phase === "swinging" && game.omega > 12) {
         ctx.save();
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = charProfile.id === "slim"
+          ? "rgba(34, 211, 238, 0.45)"
+          : "rgba(250, 204, 21, 0.35)";
+        ctx.lineWidth = charProfile.id === "power" ? 4.5 : 3;
         ctx.beginPath();
         ctx.arc(0, 0, 28, -0.8, 0.8);
         ctx.stroke();
         ctx.restore();
       }
 
+      const legSpread = 3.5 * charProfile.bodyScaleX;
+      const legFootSpread = 6.5 * charProfile.bodyScaleX;
       ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 5 * charProfile.limbScale;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-3, 6);
-      ctx.lineTo(-6, 22);
-      ctx.moveTo(3, 6);
-      ctx.lineTo(6, 22);
+      ctx.moveTo(-legSpread, 6);
+      ctx.lineTo(-legFootSpread, 22);
+      ctx.moveTo(legSpread, 6);
+      ctx.lineTo(legFootSpread, 22);
       ctx.stroke();
 
       ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4 * charProfile.limbScale;
       ctx.beginPath();
-      ctx.moveTo(-6, 22);
-      ctx.lineTo(-7, 30);
-      ctx.moveTo(6, 22);
-      ctx.lineTo(7, 30);
+      ctx.moveTo(-legFootSpread, 22);
+      ctx.lineTo(-legFootSpread - 1, 30);
+      ctx.moveTo(legFootSpread, 22);
+      ctx.lineTo(legFootSpread + 1, 30);
       ctx.stroke();
 
-      ctx.fillStyle = "#e11d48";
-      ctx.strokeStyle = "#fda4af";
+      const torsoHalfW = 8 * charProfile.bodyScaleX;
+      ctx.fillStyle = charProfile.suitColor;
+      ctx.strokeStyle = charProfile.suitStroke;
       ctx.lineWidth = 1.5;
-      roundRectPath(ctx, -8, -11, 16, 20, 6);
+      roundRectPath(ctx, -torsoHalfW, -11, torsoHalfW * 2, 20, 6);
       ctx.fill();
       ctx.stroke();
 
+      const armShoulderX = 7 * charProfile.shoulderScaleX;
+      const armReachX = 18 * charProfile.shoulderScaleX;
       ctx.strokeStyle = "#fed7aa";
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 4.5 * charProfile.limbScale;
       ctx.beginPath();
       if (game.phase === "airborne") {
-        ctx.moveTo(-7, -8);
-        ctx.lineTo(-18, -18);
-        ctx.moveTo(7, -8);
-        ctx.lineTo(18, -18);
+        ctx.moveTo(-armShoulderX, -8);
+        ctx.lineTo(-armReachX, -18);
+        ctx.moveTo(armShoulderX, -8);
+        ctx.lineTo(armReachX, -18);
       } else {
-        ctx.moveTo(-7, -8);
-        ctx.lineTo(-4, -22);
-        ctx.moveTo(7, -8);
-        ctx.lineTo(4, -22);
+        ctx.moveTo(-armShoulderX, -8);
+        ctx.lineTo(-4 * charProfile.shoulderScaleX, -22);
+        ctx.moveTo(armShoulderX, -8);
+        ctx.lineTo(4 * charProfile.shoulderScaleX, -22);
       }
       ctx.stroke();
 
+      const headR = charProfile.id === "power" ? 9.2 : charProfile.id === "slim" ? 7.8 : 8.5;
       ctx.fillStyle = "#fed7aa";
       ctx.beginPath();
-      ctx.arc(0, -19, 8.5, 0, Math.PI * 2);
+      ctx.arc(0, -19, headR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(-8, -23, 16, 4);
+      ctx.fillStyle = charProfile.headbandColor;
+      ctx.fillRect(-headR, -23, headR * 2, 4);
 
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
@@ -1537,6 +1765,15 @@
       const el = $(id);
       if (el) el.addEventListener("click", handler);
     }
+
+    document.querySelectorAll(".char-select-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const charId = btn.getAttribute("data-char");
+        SoundEngine.unlock();
+        SoundEngine.buttonPress(false);
+        selectCharacter(charId);
+      });
+    });
 
     bindSafeClick("muteBtn", () => {
       SoundEngine.muted = !SoundEngine.muted;
@@ -1554,34 +1791,16 @@
       });
     }
 
-    bindSafeClick("randomNickBtn", () => {
-      if ($("nicknameInput")) $("nicknameInput").value = "";
-      saveNickname("");
-      sessionAutoNickname = generateRandomNickname();
-      refreshNicknamePreview();
-      SoundEngine.buttonPress(true);
-    });
-
     bindSafeClick("startGameBtn", () => {
       SoundEngine.unlock();
       SoundEngine.buttonPress(false);
       startNewMatch();
     });
 
-    bindSafeClick("backToStartFromPlayBtn", () => {
-      SoundEngine.unlock();
-      SoundEngine.buttonPress(true);
-      goToStartScreen();
-    });
-
     bindSafeClick("backToStartFromResultBtn", () => {
       SoundEngine.unlock();
       SoundEngine.buttonPress(true);
       goToStartScreen();
-    });
-
-    bindSafeClick("refreshRankingBtn", () => {
-      fetchPlayRanking();
     });
 
     bindSafeClick("mainActionBtn", () => {
@@ -1618,26 +1837,40 @@
 
     let lastFrameTime = performance.now();
     function gameLoop(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-      lastFrameTime = now;
+      try {
+        const currentNow = typeof now === "number" && Number.isFinite(now) ? now : performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (currentNow - lastFrameTime) / 1000));
+        lastFrameTime = currentNow;
 
-      if ($("playPanel") && !$("playPanel").classList.contains("hidden")) {
-        updatePhysics(dt);
-        drawScene();
+        const playPanel = $("playPanel");
+        if (playPanel && !playPanel.classList.contains("hidden")) {
+          updatePhysics(dt);
+          drawScene();
+        }
+      } catch (err) {
+        console.error("gameLoop error:", err);
       }
-      requestAnimationFrame(gameLoop);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(gameLoop);
+      }
     }
 
     window.onload = function () {
-      sessionAutoNickname = generateRandomNickname();
-      const savedName = loadSavedNickname();
-      if (savedName && $("nicknameInput")) {
-        $("nicknameInput").value = savedName;
+      try {
+        sessionAutoNickname = generateRandomNickname();
+        const savedName = loadSavedNickname();
+        if (savedName && $("nicknameInput")) {
+          $("nicknameInput").value = savedName;
+        }
+        updateCharacterSelectionUI();
+        refreshNicknamePreview();
+        goToStartScreen();
+      } catch (err) {
+        console.error("Init error:", err);
       }
-      refreshNicknamePreview();
-      goToStartScreen();
-      fetchPlayRanking();
-      requestAnimationFrame(gameLoop);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(gameLoop);
+      }
     };
   </script>
 </body>
