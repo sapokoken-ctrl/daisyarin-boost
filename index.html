@@ -112,8 +112,56 @@
       </div>
     </header>
 
-    <!-- 1. メインゲームプレイ画面 -->
-    <section id="playPanel" class="p-3 sm:p-4 space-y-3 panel-enter">
+    <!-- 0. スタート画面（プレイヤー名入力＆開始のみ・ランキングは非表示） -->
+    <section id="startPanel" class="p-4 sm:p-6 space-y-5 panel-enter">
+      <div class="text-center space-y-2 pt-1">
+        <div class="inline-block px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-black text-xs">
+          全3試技・物理演算アクション
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-wide">
+          大車輪ブースト
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          鉄棒で大車輪を回して加速し、狙いのタイミングで放して着地マットへ！
+        </p>
+      </div>
+
+      <!-- プレイヤー名入力 -->
+      <div class="bg-slate-950/80 border border-blue-400/30 rounded-2xl p-4 space-y-2.5">
+        <label for="nicknameInput" class="block text-xs font-bold text-sky-200">
+          🏷️ プレイヤー名（空欄なら自動でニックネームを決定）
+        </label>
+        <div class="flex gap-2">
+          <input id="nicknameInput" type="text" maxlength="16" placeholder="空欄なら自動でニックネーム決定！"
+            class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          <button id="randomNickBtn" type="button" title="ランダムなニックネームをセット"
+            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 shrink-0 cursor-pointer">
+            🎲 命名
+          </button>
+        </div>
+        <div id="resolvedNicknamePreview" class="text-xs text-amber-300 font-bold">
+          使用名: 自動生成
+        </div>
+      </div>
+
+      <!-- あそびかた要約 -->
+      <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-200">
+        <div class="font-bold text-sky-300">あそびかた</div>
+        <div>① <strong>赤ボタン（Space / Enter）</strong>で大車輪をスタート！</div>
+        <div>② <strong>黄ボタン（↑ / B / Shift）</strong>で回転加速！空中で1回だけひねりブーストも可能。</div>
+        <div>③ <strong>赤ボタン</strong>で手を離し、高く舞い上がって着地マットの中央を狙おう（場外や限界回転オーバーは <strong>0.0点</strong>）。</div>
+      </div>
+
+      <div class="pt-1">
+        <button id="startGameBtn" type="button"
+          class="w-full py-4 px-6 rounded-2xl toy-btn-red font-black text-base sm:text-lg text-white tracking-wider cursor-pointer">
+          🔴 ゲームスタート！
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. メインゲームプレイ画面（プレイヤー名入力欄なし・ランキング表示あり） -->
+    <section id="playPanel" class="hidden p-3 sm:p-4 space-y-3 panel-enter">
       <!-- ステータスバー -->
       <div class="grid grid-cols-4 gap-2 bg-slate-950/80 border border-blue-500/25 rounded-2xl p-2.5 text-center">
         <div class="bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
@@ -134,23 +182,17 @@
         </div>
       </div>
 
-      <!-- ニックネーム入力＆オンラインランキング表示 -->
+      <!-- 現在のプレイヤー名＆オンラインランキング表示 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/75 border border-blue-400/25 rounded-2xl p-2.5">
-        <div class="space-y-1">
-          <label for="nicknameInput" class="block text-[11px] font-bold text-sky-200">
-            🏷️ ニックネーム / ランキング名（空欄なら自動生成）
-          </label>
-          <div class="flex gap-1.5">
-            <input id="nicknameInput" type="text" maxlength="16" placeholder="空欄なら自動でニックネーム決定！"
-              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white placeholder:text-slate-500" />
-            <button id="randomNickBtn" type="button" title="ランダムなニックネームをセット"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer">
-              🎲 命名
-            </button>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-col justify-between gap-1">
+          <div class="text-[11px] font-bold text-sky-200">🏃 現在のプレイヤー</div>
+          <div id="playActivePlayerName" class="text-sm font-black text-amber-300 truncate">
+            チャレンジャー
           </div>
-          <div id="resolvedNicknamePreview" class="text-[11px] text-amber-300 font-bold">
-            使用名: 自動生成
-          </div>
+          <button id="backToStartFromPlayBtn" type="button"
+            class="self-start px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200 cursor-pointer">
+            名前を変更 / スタート画面へ
+          </button>
         </div>
 
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2 flex flex-col justify-between">
@@ -235,7 +277,7 @@
       </div>
     </section>
 
-    <!-- 2. リザルト画面 -->
+    <!-- 2. リザルト画面（結果・オンラインランキング・再挑戦導線） -->
     <section id="resultPanel" class="hidden p-4 sm:p-6 space-y-4 panel-enter text-center">
       <div class="space-y-1">
         <div id="resultMedalBadge"
@@ -281,10 +323,14 @@
         </div>
       </div>
 
-      <div class="pt-1">
+      <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
         <button id="retryBtn" type="button"
-          class="w-full py-3.5 rounded-2xl toy-btn-red font-black text-base text-white cursor-pointer">
+          class="flex-1 py-3.5 px-4 rounded-2xl toy-btn-red font-black text-sm sm:text-base text-white cursor-pointer">
           もう一度挑戦する
+        </button>
+        <button id="backToStartFromResultBtn" type="button"
+          class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm text-slate-100 cursor-pointer shrink-0">
+          スタート画面へ
         </button>
       </div>
     </section>
@@ -293,6 +339,7 @@
 
   <script>
     const BEST_SAVE_KEY = "wheel_boost_best_v1";
+    const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
     const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
     const urlParams = new URLSearchParams(window.location.search);
     const paramGasUrl = (urlParams.get("gas_url") || "").trim();
@@ -317,6 +364,20 @@
         if (num > prev) {
           localStorage.setItem(BEST_SAVE_KEY, String(Math.round(num * 10) / 10));
         }
+      } catch (_) {}
+    }
+
+    function loadSavedNickname() {
+      try {
+        return (localStorage.getItem(NICKNAME_SAVE_KEY) || "").trim().slice(0, 16);
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function saveNickname(name) {
+      try {
+        localStorage.setItem(NICKNAME_SAVE_KEY, String(name || "").trim().slice(0, 16));
       } catch (_) {}
     }
 
@@ -352,24 +413,29 @@
     function refreshNicknamePreview() {
       const previewEl = $("resolvedNicknamePreview");
       const inputEl = $("nicknameInput");
-      if (!previewEl) return;
       const raw = inputEl ? inputEl.value.trim() : "";
-      if (raw.length > 0) {
-        previewEl.textContent = `使用名: ${raw.slice(0, 16)}`;
-      } else {
-        if (!sessionAutoNickname) {
-          sessionAutoNickname = generateRandomNickname();
+      const activeName = getActiveNickname();
+
+      if (previewEl) {
+        if (raw.length > 0) {
+          previewEl.textContent = `使用名: ${raw.slice(0, 16)}`;
+        } else {
+          previewEl.textContent = `使用名: ${activeName}（自動）`;
         }
-        previewEl.textContent = `使用名: ${sessionAutoNickname}（自動）`;
+      }
+
+      const playPlayerEl = $("playActivePlayerName");
+      if (playPlayerEl) {
+        playPlayerEl.textContent = activeName;
       }
     }
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     function renderPlayRanking(entries, emptyMsg) {
@@ -681,7 +747,7 @@
     };
 
     function showPanel(panelId) {
-      ["playPanel", "resultPanel"].forEach((id) => {
+      ["startPanel", "playPanel", "resultPanel"].forEach((id) => {
         const el = $(id);
         if (el) el.classList.toggle("hidden", id !== panelId);
       });
@@ -699,7 +765,19 @@
       }
     }
 
+    function goToStartScreen() {
+      game.phase = "ready";
+      game.omega = 0;
+      refreshNicknamePreview();
+      showPanel("startPanel");
+    }
+
     function startNewMatch() {
+      const inputEl = $("nicknameInput");
+      if (inputEl) {
+        saveNickname(inputEl.value.trim());
+      }
+
       game.round = 1;
       game.totalScore = 0;
       game.bestScore = 0;
@@ -717,6 +795,7 @@
 
       refreshNicknamePreview();
       sendPlayStartCountOnce();
+      fetchPlayRanking();
       showPanel("playPanel");
       resizeCanvas();
       resetGymnastToBar();
@@ -785,7 +864,6 @@
       game.releaseX = center.x;
       game.peakRisePx = 0;
       cameraState.offsetY = 0;
-
       cameraState.zoom = 1.0;
       cameraState.altitudeMeters = 0;
       cameraState.offTop = false;
@@ -959,7 +1037,6 @@
         game.shakeTimer = 0.25;
         SoundEngine.landFail();
       } else {
-        // マット上＆直立着地成功！到達最高点が高いほど高得点
         const flightDistancePx = Math.max(0, landX - (game.releaseX || g.centerX));
         const peakHeightPx = Math.max(0, game.peakRisePx, g.barY - game.worldY);
         const peakMeters = Math.round((peakHeightPx / 28) * 10) / 10;
@@ -1472,15 +1549,35 @@
 
     if ($("nicknameInput")) {
       $("nicknameInput").addEventListener("input", () => {
+        saveNickname($("nicknameInput").value.trim());
         refreshNicknamePreview();
       });
     }
 
     bindSafeClick("randomNickBtn", () => {
       if ($("nicknameInput")) $("nicknameInput").value = "";
+      saveNickname("");
       sessionAutoNickname = generateRandomNickname();
       refreshNicknamePreview();
       SoundEngine.buttonPress(true);
+    });
+
+    bindSafeClick("startGameBtn", () => {
+      SoundEngine.unlock();
+      SoundEngine.buttonPress(false);
+      startNewMatch();
+    });
+
+    bindSafeClick("backToStartFromPlayBtn", () => {
+      SoundEngine.unlock();
+      SoundEngine.buttonPress(true);
+      goToStartScreen();
+    });
+
+    bindSafeClick("backToStartFromResultBtn", () => {
+      SoundEngine.unlock();
+      SoundEngine.buttonPress(true);
+      goToStartScreen();
     });
 
     bindSafeClick("refreshRankingBtn", () => {
@@ -1533,7 +1630,12 @@
 
     window.onload = function () {
       sessionAutoNickname = generateRandomNickname();
-      startNewMatch();
+      const savedName = loadSavedNickname();
+      if (savedName && $("nicknameInput")) {
+        $("nicknameInput").value = savedName;
+      }
+      refreshNicknamePreview();
+      goToStartScreen();
       fetchPlayRanking();
       requestAnimationFrame(gameLoop);
     };
