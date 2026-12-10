@@ -48,10 +48,22 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       position: relative;
+      z-index: 1;
     }
 
     .hidden {
       display: none !important;
+    }
+
+    body.is-playing [id*="admax"],
+    body.is-playing [class*="admax"],
+    body.is-playing [id*="shinobi"],
+    body.is-playing [class*="shinobi"],
+    body.is-playing iframe[src*="shinobi.jp"],
+    body.is-playing > div:not(#appContainer) {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
 
     .font-war {
@@ -312,8 +324,8 @@
 
     .hud-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
       background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(59, 130, 246, 0.25);
       border-radius: 16px;
@@ -325,7 +337,7 @@
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 6px 4px;
+      padding: 6px 6px;
       min-width: 0;
     }
 
@@ -336,7 +348,7 @@
 
     .hud-val {
       font-weight: 900;
-      font-size: 12px;
+      font-size: 13px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -344,7 +356,7 @@
 
     @media (min-width: 640px) {
       .hud-val {
-        font-size: 13px;
+        font-size: 14px;
       }
     }
 
@@ -635,15 +647,23 @@
       }
     }
 
-    .log-box {
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid #1e293b;
+    .ranking-box {
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(59, 130, 246, 0.35);
       border-radius: 16px;
       padding: 12px;
       text-align: left;
     }
 
-    .log-row {
+    .ranking-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ranking-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -651,7 +671,7 @@
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 12px;
     }
 
@@ -695,7 +715,7 @@
     <!-- 0. スタート画面 -->
     <section id="startPanel" class="panel stack-md">
       <div class="hero-box">
-        <div class="hero-badge">全3試技・物理演算アクション</div>
+        <div class="hero-badge">全3ラウンド・物理演算アクション</div>
         <h2 class="hero-title">大車輪ブースト</h2>
         <p class="hero-desc">鉄棒で大車輪を回して加速し、狙いのタイミングで放して着地マットへ！</p>
       </div>
@@ -764,20 +784,12 @@
     <section id="playPanel" class="play-panel hidden stack-sm">
       <div class="hud-grid">
         <div class="hud-cell">
-          <div class="hud-label">キャラ</div>
-          <div id="hudCharBadge" class="hud-val" style="color:#fda4af;">⭐ 標準キャラ</div>
-        </div>
-        <div class="hud-cell">
-          <div class="hud-label">試技ラウンド</div>
-          <div id="hudRound" class="hud-val font-war" style="color:#7dd3fc;">第1試技 1/3</div>
+          <div class="hud-label">ラウンド</div>
+          <div id="hudRound" class="hud-val font-war" style="color:#7dd3fc;">1/3</div>
         </div>
         <div class="hud-cell">
           <div class="hud-label">現在の回転数</div>
           <div id="hudRotations" class="hud-val font-war" style="color:#fcd34d;">0.0 回転</div>
-        </div>
-        <div class="hud-cell">
-          <div class="hud-label">今回得点</div>
-          <div id="hudLastScore" class="hud-val font-war" style="color:#6ee7b7;">--.-</div>
         </div>
         <div class="hud-cell">
           <div class="hud-label">合計 / ベスト</div>
@@ -832,7 +844,7 @@
       <div>
         <div id="resultMedalBadge" class="hero-badge">🏅 大車輪マスター級！</div>
         <h2 id="resultHeadline" class="result-headline">見事な着地！演技終了！</h2>
-        <p id="resultSubText" class="result-sub">全3回試技の最終結果</p>
+        <p id="resultSubText" class="result-sub">全3ラウンドの最終結果</p>
       </div>
 
       <div class="summary-grid">
@@ -850,9 +862,14 @@
         </div>
       </div>
 
-      <div class="log-box">
-        <div class="hud-label" style="margin-bottom:6px;font-weight:700;">試技ログ</div>
-        <div id="attemptHistoryList" class="stack-sm" style="max-height:144px;overflow-y:auto;"></div>
+      <div class="ranking-box">
+        <div class="ranking-header">
+          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">🌐 オンラインランキング（TOP 3）</span>
+          <span id="onlineRankStatus" style="font-size:11px;color:#94a3b8;">待機中</span>
+        </div>
+        <div id="onlineRankingList" class="stack-sm" style="max-height:160px;overflow-y:auto;">
+          <div style="font-size:11px;color:#94a3b8;">結果集計後にランキングを取得します。</div>
+        </div>
       </div>
 
       <div class="action-row">
@@ -871,6 +888,12 @@
       const BEST_SAVE_KEY = "wheel_boost_best_v1";
       const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
       const CHAR_SAVE_KEY = "wheel_boost_character_v1";
+
+      const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramGasUrl = (urlParams.get("gas_url") || "").trim();
+      const PLAY_COUNT_WEBHOOK_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
+      const ONLINE_RANKING_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
 
       const CHARACTER_PROFILES = {
         slim: {
@@ -948,10 +971,6 @@
         document.querySelectorAll(".char-select-card").forEach((btn) => {
           btn.classList.toggle("is-selected", btn.getAttribute("data-char") === profile.id);
         });
-        if ($("hudCharBadge")) {
-          $("hudCharBadge").textContent = profile.badge;
-          $("hudCharBadge").style.color = profile.color;
-        }
       }
 
       function selectCharacter(charId) {
@@ -1001,6 +1020,7 @@
       const PREFIXES = ["大車輪", "鉄棒", "ぐるぐる", "超高速", "宙返り", "電光", "ひねり", "逆立ち"];
       const SUFFIXES = ["カモメ", "キツネ", "パンダ", "ライオン", "フクロウ", "タカ", "イルカ", "ウサギ"];
       let sessionAutoNickname = "";
+      let matchPlayCountSent = false;
 
       function generateRandomNickname() {
         const p = PREFIXES[Math.floor(Math.random() * PREFIXES.length)];
@@ -1025,11 +1045,100 @@
         previewEl.textContent = raw.length > 0 ? `使用名: ${raw.slice(0, 16)}` : `使用名: ${getActiveNickname()}（自動）`;
       }
 
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
+      }
+
+      function sendPlayStartCountOnce() {
+        if (matchPlayCountSent || !PLAY_COUNT_WEBHOOK_URL) return;
+        matchPlayCountSent = true;
+        try {
+          fetch(PLAY_COUNT_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event: "play_started",
+              game: "wheel_boost",
+              nickname: getActiveNickname(),
+              character: getCurrentCharacter().name,
+              timestamp: new Date().toISOString()
+            })
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      async function submitAndFetchOnlineRanking(finalScore, maxTurns) {
+        const statusEl = $("onlineRankStatus");
+        const listEl = $("onlineRankingList");
+        const endpoint = ONLINE_RANKING_URL || PLAY_COUNT_WEBHOOK_URL;
+        const nickname = getActiveNickname();
+
+        if (!endpoint) {
+          if (statusEl) statusEl.textContent = "未設定";
+          if (listEl) {
+            listEl.innerHTML = `
+              <div class="ranking-row">
+                <span style="font-weight:700;color:#fcd34d;">1. ${escapeHtml(nickname)}（今回）</span>
+                <span class="font-war" style="font-weight:900;color:#ffffff;">${finalScore.toFixed(1)} pt</span>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = "送信・更新中...";
+        try {
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event: "match_finished",
+              game: "wheel_boost",
+              nickname,
+              character: getCurrentCharacter().name,
+              score: Math.round(finalScore * 10) / 10,
+              maxTurns: Math.round(maxTurns * 10) / 10,
+              timestamp: new Date().toISOString()
+            })
+          });
+        } catch (_) {}
+
+        try {
+          const sep = endpoint.includes("?") ? "&" : "?";
+          const res = await fetch(`${endpoint}${sep}action=ranking&_t=${Date.now()}`, { method: "GET" });
+          const data = await res.json();
+          const entries = Array.isArray(data.entries) ? data.entries : [];
+          if (entries.length > 0 && listEl) {
+            listEl.innerHTML = entries.slice(0, 3).map((entry, idx) => {
+              const name = escapeHtml(String(entry.nickname || "チャレンジャー").slice(0, 16));
+              const sc = Number(entry.score);
+              const scoreStr = Number.isFinite(sc) ? sc.toFixed(1) : "0.0";
+              return `
+                <div class="ranking-row">
+                  <span style="font-weight:700;color:${idx === 0 ? "#fcd34d" : "#e2e8f0"};">${idx + 1}. ${name}</span>
+                  <span class="font-war" style="font-weight:900;color:#6ee7b7;">${scoreStr} pt</span>
+                </div>
+              `;
+            }).join("");
+            if (statusEl) statusEl.textContent = "更新完了";
+          } else {
+            if (statusEl) statusEl.textContent = "記録反映待ち";
+          }
+        } catch (_) {
+          if (statusEl) statusEl.textContent = "取得待機";
+        }
+      }
+
       const GAME_CONFIG = {
-        name: "3回勝負",
+        name: "3ラウンド勝負",
         maxRounds: 3,
-        speedScale: 1.05,
-        roundLabels: ["第1試技", "第2試技", "最終試技"]
+        speedScale: 1.05
       };
 
       const SPIN_CONFIG = {
@@ -1174,7 +1283,6 @@
         totalScore: 0,
         bestScore: 0,
         maxRotations: 0,
-        lastScoreText: "--.-",
         streak: 0,
         attempts: [],
         phase: "ready",
@@ -1195,11 +1303,28 @@
         shakeTimer: 0
       };
 
+      function syncAdMaxVisibility(isPlaying) {
+        document.body.classList.toggle("is-playing", isPlaying);
+        Array.from(document.body.children).forEach((el) => {
+          if (el.id === "appContainer" || el.tagName === "SCRIPT") return;
+          if (isPlaying) {
+            if (el.dataset.prevDisplay === undefined) {
+              el.dataset.prevDisplay = el.style.display || "";
+            }
+            el.style.setProperty("display", "none", "important");
+          } else if (el.dataset.prevDisplay !== undefined) {
+            el.style.display = el.dataset.prevDisplay;
+            delete el.dataset.prevDisplay;
+          }
+        });
+      }
+
       function showPanel(panelId) {
         ["startPanel", "playPanel", "resultPanel"].forEach((id) => {
           const el = $(id);
           if (el) el.classList.toggle("hidden", id !== panelId);
         });
+        syncAdMaxVisibility(panelId === "playPanel");
         if (panelId === "playPanel") {
           requestAnimationFrame(() => {
             resizeCanvas();
@@ -1230,11 +1355,11 @@
         game.totalScore = 0;
         game.bestScore = 0;
         game.maxRotations = 0;
-        game.lastScoreText = "--.-";
         game.streak = 0;
         game.attempts = [];
         game.landingMarker = null;
         game.shakeTimer = 0;
+        matchPlayCountSent = false;
         cameraState.offsetY = 0;
         cameraState.zoom = 1.0;
         cameraState.altitudeMeters = 0;
@@ -1242,6 +1367,7 @@
 
         updateCharacterSelectionUI();
         refreshNicknamePreview();
+        sendPlayStartCountOnce();
         showPanel("playPanel");
         resizeCanvas();
         resetGymnastToBar();
@@ -1318,13 +1444,15 @@
           if (mainLabel) mainLabel.textContent = "赤：スタート";
           if (boostLabel) boostLabel.textContent = "黄：加速（待機中）";
           guide.textContent = "待機中：赤いボタンを押して大車輪スタート！";
+          guide.style.display = "";
           hint.textContent = "① 赤ボタンで大車輪開始 → ② 黄色ボタンで回転加速 → ③ 赤ボタンで放して着地マットへ！（場外は0点）";
         } else if (game.phase === "swinging") {
           mainBtn.disabled = false;
           boostBtn.disabled = false;
           if (mainLabel) mainLabel.textContent = "赤：手を離す（放出）";
           if (boostLabel) boostLabel.textContent = "黄：回転加速";
-          guide.textContent = "回転中：黄色ボタンで回転加速！狙いのタイミングで赤ボタンを離せ！";
+          guide.textContent = "";
+          guide.style.display = "none";
           hint.textContent = "黄色ボタンを押すほど回転加速！マットを狙って放そう（場外は0点）";
         } else if (game.phase === "airborne") {
           mainBtn.disabled = true;
@@ -1332,22 +1460,23 @@
           if (mainLabel) mainLabel.textContent = "赤：飛行中";
           if (boostLabel) boostLabel.textContent = game.boostUsedThisJump ? "黄：ひねり使用済み" : "黄：空中ひねり";
           guide.textContent = "飛行中：空中ひねり＆着地ゾーンへ誘導せよ！";
+          guide.style.display = "";
           hint.textContent = "着地マットの枠外（場外）に落ちると 0.0点 になります！";
         } else {
           mainBtn.disabled = true;
           boostBtn.disabled = true;
           if (mainLabel) mainLabel.textContent = "赤：判定中";
           if (boostLabel) boostLabel.textContent = "黄：判定中";
-          guide.textContent = "着地判定中…次の試技へ準備中";
+          guide.textContent = "";
+          guide.style.display = "none";
+          hint.textContent = "着地判定中…次のラウンドへ準備中";
         }
       }
 
       function updateHUD() {
-        const roundTitle = GAME_CONFIG.roundLabels[game.round - 1] || `第${game.round}試技`;
-        if ($("hudRound")) $("hudRound").textContent = `${roundTitle} ${Math.min(game.round, GAME_CONFIG.maxRounds)}/${GAME_CONFIG.maxRounds}`;
+        if ($("hudRound")) $("hudRound").textContent = `${Math.min(game.round, GAME_CONFIG.maxRounds)}/${GAME_CONFIG.maxRounds}`;
         const activeTurns = game.accumulatedAngle / (Math.PI * 2);
         if ($("hudRotations")) $("hudRotations").textContent = `${activeTurns.toFixed(1)} 回転`;
-        if ($("hudLastScore")) $("hudLastScore").textContent = game.lastScoreText;
         if ($("hudTotalBest")) $("hudTotalBest").textContent = `${game.totalScore.toFixed(1)} / ${game.bestScore.toFixed(1)}`;
         if ($("comboBadge")) $("comboBadge").textContent = `連続成功 ${game.streak}`;
 
@@ -1499,13 +1628,11 @@
           SoundEngine.landSuccess(isPerfect);
         }
 
-        game.lastScoreText = score.toFixed(1);
         game.totalScore = Math.round((game.totalScore + score) * 10) / 10;
         game.bestScore = Math.max(game.bestScore, score);
         saveBestScore(score);
 
-        const roundLabel = GAME_CONFIG.roundLabels[game.round - 1] || `${game.round}本目`;
-        game.attempts.push({ roundLabel, score, skillName, judgeLabel, isFail, isPerfect });
+        game.attempts.push({ score, isFail });
         game.landingMarker = { x: Math.max(12, Math.min(viewW - 12, landX)), isFail, alpha: 1.0 };
 
         triggerScorePopup(
@@ -1556,29 +1683,14 @@
         if ($("resultMedalBadge")) $("resultMedalBadge").textContent = medalText;
         if ($("resultHeadline")) $("resultHeadline").textContent = headline;
         if ($("resultSubText")) {
-          $("resultSubText").textContent = `名前: ${getActiveNickname()}（${getCurrentCharacter().name}） ／ 全${game.attempts.length}回試技（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
+          $("resultSubText").textContent = `名前: ${getActiveNickname()}（${getCurrentCharacter().name}） ／ 全${game.attempts.length}ラウンド（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
         }
         if ($("resTotalScore")) $("resTotalScore").textContent = game.totalScore.toFixed(1);
         if ($("resBestScore")) $("resBestScore").textContent = game.bestScore.toFixed(1);
         if ($("resMaxTurns")) $("resMaxTurns").textContent = `${game.maxRotations.toFixed(1)}回転`;
 
-        const listEl = $("attemptHistoryList");
-        if (listEl) {
-          listEl.innerHTML = game.attempts.map((a) => `
-            <div class="log-row">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span style="font-weight:700;color:#cbd5e1;flex-shrink:0;">${a.roundLabel}</span>
-                <span style="color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.skillName}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <span style="font-size:11px;font-weight:700;color:${a.isFail ? "#fb7185" : a.isPerfect ? "#fcd34d" : "#6ee7b7"};">${a.judgeLabel}</span>
-                <span class="font-war" style="font-weight:900;font-size:13px;color:${a.isFail ? "#fb7185" : "#ffffff"};">${a.score.toFixed(1)}点</span>
-              </div>
-            </div>
-          `).join("");
-        }
-
         showPanel("resultPanel");
+        submitAndFetchOnlineRanking(game.totalScore, game.maxRotations);
       }
 
       function updateCamera(dt, g) {
@@ -1838,18 +1950,22 @@
         ctx.restore();
 
         if (game.phase === "airborne" && (cameraState.altitudeMeters >= 1.5 || cameraState.offTop)) {
+          const badgeW = 104;
+          const badgeH = 22;
+          const badgeX = 10;
+          const badgeY = 44;
           ctx.save();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.fillStyle = cameraState.offTop ? "rgba(245, 158, 11, 0.95)" : "rgba(15, 23, 42, 0.90)";
           ctx.strokeStyle = "#fde047";
           ctx.lineWidth = 1.5;
-          roundRectPath(ctx, g.centerX - 54, 8, 108, 22, 11);
+          roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 11);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#fde047";
+          ctx.fillStyle = cameraState.offTop ? "#0f172a" : "#fde047";
           ctx.font = "900 11px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(`▲ +${cameraState.altitudeMeters.toFixed(1)}m`, g.centerX, 19);
+          ctx.fillText(`▲ +${cameraState.altitudeMeters.toFixed(1)}m`, badgeX + badgeW * 0.5, badgeY + badgeH * 0.5 + 0.5);
           ctx.restore();
         }
         ctx.restore();
@@ -1917,6 +2033,13 @@
         drawScene();
       });
 
+      const adObserver = new MutationObserver(() => {
+        if (document.body.classList.contains("is-playing")) {
+          syncAdMaxVisibility(true);
+        }
+      });
+      adObserver.observe(document.body, { childList: true });
+
       let lastFrameTime = performance.now();
       function gameLoop(now) {
         const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - lastFrameTime) / 1000));
@@ -1946,6 +2069,7 @@
       }
     })();
   </script>
+
   <script async src="https://adm.shinobi.jp/st/auto.js" data-admax-id="b1fdc6ebe173a86aad7bb5015f253a5d"></script>
 </body>
 </html>
