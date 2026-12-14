@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大車輪ブースト</title>
+  <!-- Google AdSense スクリプト -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552730141701874"
+     crossorigin="anonymous"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -55,6 +58,7 @@
       display: none !important;
     }
 
+    /* プレイ中は外部広告要素を非表示にして画面を広く保つ */
     body.is-playing [id*="admax"],
     body.is-playing [class*="admax"],
     body.is-playing [id*="shinobi"],
@@ -182,6 +186,28 @@
       border: 1px solid rgba(96, 165, 250, 0.3);
       border-radius: 16px;
       padding: 14px;
+    }
+
+    /* スタートボタン上の広告枠 */
+    .ad-box {
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
     }
 
     .field-label {
@@ -773,6 +799,21 @@
         <div>③ <strong>赤ボタン</strong>で手を離し、着地マットの中央を狙おう（場外や限界回転オーバーは <strong>0.0点</strong>）。</div>
       </div>
 
+      <!-- ゲームスタートボタン直上の広告欄 -->
+      <div id="startAdSlot" class="ad-box" aria-label="スポンサーリンク">
+        <div class="ad-label">SPONSORED</div>
+        <ins class="adsbygoogle"
+             style="display:block;width:100%;"
+             data-ad-client="ca-pub-2552730141701874"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>
+          try {
+            (adsbygoogle = window.adsbygoogle || []).push({});
+          } catch (_) {}
+        </script>
+      </div>
+
       <div>
         <button id="startGameBtn" type="button" class="primary-btn">
           🔴 ゲームスタート！
@@ -864,11 +905,11 @@
 
       <div class="ranking-box">
         <div class="ranking-header">
-          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">🌐 オンラインランキング（TOP 3）</span>
-          <span id="onlineRankStatus" style="font-size:11px;color:#94a3b8;">待機中</span>
+          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">🏆 今回のラウンドスコア一覧</span>
+          <span id="onlineRankStatus" style="font-size:11px;color:#94a3b8;">集計完了</span>
         </div>
         <div id="onlineRankingList" class="stack-sm" style="max-height:160px;overflow-y:auto;">
-          <div style="font-size:11px;color:#94a3b8;">結果集計後にランキングを取得します。</div>
+          <div style="font-size:11px;color:#94a3b8;">ラウンド結果を表示します。</div>
         </div>
       </div>
 
@@ -889,12 +930,7 @@
       const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
       const CHAR_SAVE_KEY = "wheel_boost_character_v1";
 
-      const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
-      const urlParams = new URLSearchParams(window.location.search);
-      const paramGasUrl = (urlParams.get("gas_url") || "").trim();
-      const PLAY_COUNT_WEBHOOK_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
-      const ONLINE_RANKING_URL = paramGasUrl || DEFAULT_GAS_WEBAPP_URL;
-
+      // キャラクター別の物理特性・見た目設定
       const CHARACTER_PROFILES = {
         slim: {
           id: "slim",
@@ -1020,7 +1056,6 @@
       const PREFIXES = ["大車輪", "鉄棒", "ぐるぐる", "超高速", "宙返り", "電光", "ひねり", "逆立ち"];
       const SUFFIXES = ["カモメ", "キツネ", "パンダ", "ライオン", "フクロウ", "タカ", "イルカ", "ウサギ"];
       let sessionAutoNickname = "";
-      let matchPlayCountSent = false;
 
       function generateRandomNickname() {
         const p = PREFIXES[Math.floor(Math.random() * PREFIXES.length)];
@@ -1053,86 +1088,31 @@
           .replace(new RegExp(String.fromCharCode(34), "g"), "&quot;");
       }
 
-      function sendPlayStartCountOnce() {
-        if (matchPlayCountSent || !PLAY_COUNT_WEBHOOK_URL) return;
-        matchPlayCountSent = true;
-        try {
-          fetch(PLAY_COUNT_WEBHOOK_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              event: "play_started",
-              game: "wheel_boost",
-              nickname: getActiveNickname(),
-              character: getCurrentCharacter().name,
-              timestamp: new Date().toISOString()
-            })
-          }).catch(() => {});
-        } catch (_) {}
-      }
-
-      async function submitAndFetchOnlineRanking(finalScore, maxTurns) {
+      // リザルト画面に各ラウンドのスコア明細を表示
+      function renderRoundBreakdown() {
         const statusEl = $("onlineRankStatus");
         const listEl = $("onlineRankingList");
-        const endpoint = ONLINE_RANKING_URL || PLAY_COUNT_WEBHOOK_URL;
-        const nickname = getActiveNickname();
+        if (!listEl) return;
+        if (statusEl) statusEl.textContent = `${getActiveNickname()}（${getCurrentCharacter().name}）`;
 
-        if (!endpoint) {
-          if (statusEl) statusEl.textContent = "未設定";
-          if (listEl) {
-            listEl.innerHTML = `
-              <div class="ranking-row">
-                <span style="font-weight:700;color:#fcd34d;">1. ${escapeHtml(nickname)}（今回）</span>
-                <span class="font-war" style="font-weight:900;color:#ffffff;">${finalScore.toFixed(1)} pt</span>
-              </div>
-            `;
-          }
+        if (!game.attempts.length) {
+          listEl.innerHTML = `<div style="font-size:11px;color:#94a3b8;">記録がありません。</div>`;
           return;
         }
 
-        if (statusEl) statusEl.textContent = "送信・更新中...";
-        try {
-          await fetch(endpoint, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              event: "match_finished",
-              game: "wheel_boost",
-              nickname,
-              character: getCurrentCharacter().name,
-              score: Math.round(finalScore * 10) / 10,
-              maxTurns: Math.round(maxTurns * 10) / 10,
-              timestamp: new Date().toISOString()
-            })
-          });
-        } catch (_) {}
-
-        try {
-          const sep = endpoint.includes("?") ? "&" : "?";
-          const res = await fetch(`${endpoint}${sep}action=ranking&_t=${Date.now()}`, { method: "GET" });
-          const data = await res.json();
-          const entries = Array.isArray(data.entries) ? data.entries : [];
-          if (entries.length > 0 && listEl) {
-            listEl.innerHTML = entries.slice(0, 3).map((entry, idx) => {
-              const name = escapeHtml(String(entry.nickname || "チャレンジャー").slice(0, 16));
-              const sc = Number(entry.score);
-              const scoreStr = Number.isFinite(sc) ? sc.toFixed(1) : "0.0";
-              return `
-                <div class="ranking-row">
-                  <span style="font-weight:700;color:${idx === 0 ? "#fcd34d" : "#e2e8f0"};">${idx + 1}. ${name}</span>
-                  <span class="font-war" style="font-weight:900;color:#6ee7b7;">${scoreStr} pt</span>
-                </div>
-              `;
-            }).join("");
-            if (statusEl) statusEl.textContent = "更新完了";
-          } else {
-            if (statusEl) statusEl.textContent = "記録反映待ち";
-          }
-        } catch (_) {
-          if (statusEl) statusEl.textContent = "取得待機";
-        }
+        listEl.innerHTML = game.attempts.map((att, idx) => {
+          const badge = att.isFail ? "場外 / 限界超過" : att.label;
+          return `
+            <div class="ranking-row">
+              <span style="font-weight:700;color:${att.isFail ? "#fb7185" : "#e2e8f0"};">
+                第${idx + 1}ラウンド：${escapeHtml(badge)}（${att.turns.toFixed(1)}回転）
+              </span>
+              <span class="font-war" style="font-weight:900;color:${att.isFail ? "#fb7185" : "#6ee7b7"};">
+                ${att.score.toFixed(1)} pt
+              </span>
+            </div>
+          `;
+        }).join("");
       }
 
       const GAME_CONFIG = {
@@ -1164,6 +1144,7 @@
         return Math.round((minVal + Math.random() * (maxVal - minVal)) * 10) / 10;
       }
 
+      // Web Audio API による効果音エンジン
       const SoundEngine = {
         ctx: null,
         muted: false,
@@ -1359,7 +1340,6 @@
         game.attempts = [];
         game.landingMarker = null;
         game.shakeTimer = 0;
-        matchPlayCountSent = false;
         cameraState.offsetY = 0;
         cameraState.zoom = 1.0;
         cameraState.altitudeMeters = 0;
@@ -1367,7 +1347,6 @@
 
         updateCharacterSelectionUI();
         refreshNicknamePreview();
-        sendPlayStartCountOnce();
         showPanel("playPanel");
         resizeCanvas();
         resetGymnastToBar();
@@ -1632,7 +1611,7 @@
         game.bestScore = Math.max(game.bestScore, score);
         saveBestScore(score);
 
-        game.attempts.push({ score, isFail });
+        game.attempts.push({ score, isFail, turns: roundedTurns, label: judgeLabel });
         game.landingMarker = { x: Math.max(12, Math.min(viewW - 12, landX)), isFail, alpha: 1.0 };
 
         triggerScorePopup(
@@ -1689,8 +1668,8 @@
         if ($("resBestScore")) $("resBestScore").textContent = game.bestScore.toFixed(1);
         if ($("resMaxTurns")) $("resMaxTurns").textContent = `${game.maxRotations.toFixed(1)}回転`;
 
+        renderRoundBreakdown();
         showPanel("resultPanel");
-        submitAndFetchOnlineRanking(game.totalScore, game.maxRotations);
       }
 
       function updateCamera(dt, g) {
