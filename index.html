@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大車輪ブースト</title>
-  <!-- Google AdSense スクリプト -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2552730141701874"
-     crossorigin="anonymous"></script>
+  <meta name="description" content="鉄棒で大車輪を回して加速し、狙いのタイミングで放して着地マットへ！全3ラウンドの物理演算アクション。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="大車輪ブースト" />
+  <meta property="og:description" content="鉄棒で大車輪を回して加速し、狙いのタイミングで放して着地マットへ！全3ラウンドの物理演算アクション。" />
+  <meta property="og:url" content="https://daisyarin-boost.pokogames.workers.dev/" />
+  <meta name="twitter:card" content="summary" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -188,7 +191,6 @@
       padding: 14px;
     }
 
-    /* スタートボタン上の広告枠 */
     .ad-box {
       background: rgba(2, 6, 23, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.3);
@@ -200,6 +202,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      overflow-x: auto;
     }
 
     .ad-label {
@@ -802,16 +805,9 @@
       <!-- ゲームスタートボタン直上の広告欄 -->
       <div id="startAdSlot" class="ad-box" aria-label="スポンサーリンク">
         <div class="ad-label">SPONSORED</div>
-        <ins class="adsbygoogle"
-             style="display:block;width:100%;"
-             data-ad-client="ca-pub-2552730141701874"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>
-          try {
-            (adsbygoogle = window.adsbygoogle || []).push({});
-          } catch (_) {}
-        </script>
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
       </div>
 
       <div>
@@ -905,12 +901,30 @@
 
       <div class="ranking-box">
         <div class="ranking-header">
-          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">🏆 今回のラウンドスコア一覧</span>
-          <span id="onlineRankStatus" style="font-size:11px;color:#94a3b8;">集計完了</span>
+          <span style="font-size:12px;font-weight:700;color:#fcd34d;">🌐 オンラインランキング（TOP10）</span>
+          <span id="onlineRankStatus" style="font-size:11px;color:#94a3b8;">読み込み中...</span>
         </div>
-        <div id="onlineRankingList" class="stack-sm" style="max-height:160px;overflow-y:auto;">
+        <div id="onlineRankingList" class="stack-sm" style="max-height:170px;overflow-y:auto;">
+          <div style="font-size:11px;color:#94a3b8;">ランキングを取得しています...</div>
+        </div>
+      </div>
+
+      <div class="ranking-box">
+        <div class="ranking-header">
+          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">📋 今回のラウンドスコア一覧</span>
+          <span id="roundSummaryMeta" style="font-size:11px;color:#94a3b8;">集計完了</span>
+        </div>
+        <div id="roundBreakdownList" class="stack-sm" style="max-height:130px;overflow-y:auto;">
           <div style="font-size:11px;color:#94a3b8;">ラウンド結果を表示します。</div>
         </div>
+      </div>
+
+      <!-- リザルト画面の広告欄 -->
+      <div id="resultAdSlot" class="ad-box" aria-label="スポンサーリンク">
+        <div class="ad-label">SPONSORED</div>
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
       </div>
 
       <div class="action-row">
@@ -926,11 +940,12 @@
 
   <script>
     (function () {
+      const RANKING_API_URL = "https://script.google.com/macros/s/AKfycbzn8iX6hXPc6XWSxKmcBj9WyjCndsGsjc9sp0hHEscMHWQ842p30q_cdnnoMMXRiiK_/exec";
+
       const BEST_SAVE_KEY = "wheel_boost_best_v1";
       const NICKNAME_SAVE_KEY = "wheel_boost_nickname_v1";
       const CHAR_SAVE_KEY = "wheel_boost_character_v1";
 
-      // キャラクター別の物理特性・見た目設定
       const CHARACTER_PROFILES = {
         slim: {
           id: "slim",
@@ -1088,12 +1103,80 @@
           .replace(new RegExp(String.fromCharCode(34), "g"), "&quot;");
       }
 
-      // リザルト画面に各ラウンドのスコア明細を表示
-      function renderRoundBreakdown() {
+      function isValidRankingApiUrl() {
+        return typeof RANKING_API_URL === "string" && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(RANKING_API_URL.trim());
+      }
+
+      async function postRankingEvent(payload) {
+        if (!isValidRankingApiUrl()) return false;
+        try {
+          await fetch(RANKING_API_URL.trim(), {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function fetchOnlineRanking() {
         const statusEl = $("onlineRankStatus");
         const listEl = $("onlineRankingList");
         if (!listEl) return;
-        if (statusEl) statusEl.textContent = `${getActiveNickname()}（${getCurrentCharacter().name}）`;
+
+        if (!isValidRankingApiUrl()) {
+          if (statusEl) statusEl.textContent = "URL未設定";
+          listEl.innerHTML = `<div style="font-size:11px;color:#94a3b8;">RANKING_API_URL に GAS の /exec URL を設定するとランキングが表示されます。</div>`;
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = "取得中...";
+        try {
+          const url = RANKING_API_URL.trim() + (RANKING_API_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+          const res = await fetch(url, { method: "GET", cache: "no-store" });
+          const data = await res.json();
+
+          if (!data || !data.ok || !Array.isArray(data.entries)) {
+            throw new Error(data && data.error ? data.error : "invalid response");
+          }
+
+          const totalPlays = Number.isFinite(Number(data.totalPlays)) ? Number(data.totalPlays) : 0;
+          if (statusEl) statusEl.textContent = `総プレイ ${totalPlays} 回`;
+
+          if (data.entries.length === 0) {
+            listEl.innerHTML = `<div style="font-size:11px;color:#94a3b8;">まだ登録スコアがありません。</div>`;
+            return;
+          }
+
+          listEl.innerHTML = data.entries.slice(0, 10).map((row, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+            const scoreNum = Number(row.score);
+            const scoreText = Number.isFinite(scoreNum) ? scoreNum.toFixed(1) : "0.0";
+            return `
+              <div class="ranking-row">
+                <span style="font-weight:700;color:#e2e8f0;">
+                  ${medal} ${escapeHtml(String(row.nickname || "匿名"))}
+                </span>
+                <span class="font-war" style="font-weight:900;color:#fcd34d;">
+                  ${scoreText} pt
+                </span>
+              </div>
+            `;
+          }).join("");
+        } catch (_) {
+          if (statusEl) statusEl.textContent = "取得失敗";
+          listEl.innerHTML = `<div style="font-size:11px;color:#fb7185;">オンラインランキングを取得できませんでした。</div>`;
+        }
+      }
+
+      function renderRoundBreakdown() {
+        const metaEl = $("roundSummaryMeta");
+        const listEl = $("roundBreakdownList");
+        if (!listEl) return;
+        if (metaEl) metaEl.textContent = `${getActiveNickname()}（${getCurrentCharacter().name}）`;
 
         if (!game.attempts.length) {
           listEl.innerHTML = `<div style="font-size:11px;color:#94a3b8;">記録がありません。</div>`;
@@ -1144,7 +1227,6 @@
         return Math.round((minVal + Math.random() * (maxVal - minVal)) * 10) / 10;
       }
 
-      // Web Audio API による効果音エンジン
       const SoundEngine = {
         ctx: null,
         muted: false,
@@ -1266,6 +1348,7 @@
         maxRotations: 0,
         streak: 0,
         attempts: [],
+        matchSubmitted: false,
         phase: "ready",
         angle: Math.PI,
         omega: 0,
@@ -1332,12 +1415,16 @@
         const inputEl = $("nicknameInput");
         if (inputEl) saveNickname(inputEl.value.trim());
 
+        const nickname = getActiveNickname();
+        postRankingEvent({ event: "play_start", nickname });
+
         game.round = 1;
         game.totalScore = 0;
         game.bestScore = 0;
         game.maxRotations = 0;
         game.streak = 0;
         game.attempts = [];
+        game.matchSubmitted = false;
         game.landingMarker = null;
         game.shakeTimer = 0;
         cameraState.offsetY = 0;
@@ -1638,10 +1725,11 @@
         }
       }
 
-      function finishMatch() {
+      async function finishMatch() {
         SoundEngine.fanfare();
         const avgScore = game.attempts.length > 0 ? (game.totalScore / game.attempts.length).toFixed(1) : "0.0";
         const allTimeBest = loadSavedBest();
+        const nickname = getActiveNickname();
 
         let medalText = "挑戦のチャレンジャー！";
         let headline = `${GAME_CONFIG.name} 完了！`;
@@ -1662,7 +1750,7 @@
         if ($("resultMedalBadge")) $("resultMedalBadge").textContent = medalText;
         if ($("resultHeadline")) $("resultHeadline").textContent = headline;
         if ($("resultSubText")) {
-          $("resultSubText").textContent = `名前: ${getActiveNickname()}（${getCurrentCharacter().name}） ／ 全${game.attempts.length}ラウンド（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
+          $("resultSubText").textContent = `名前: ${nickname}（${getCurrentCharacter().name}） ／ 全${game.attempts.length}ラウンド（平均 ${avgScore}点 ／ 自己ベスト単発 ${allTimeBest.toFixed(1)}点）`;
         }
         if ($("resTotalScore")) $("resTotalScore").textContent = game.totalScore.toFixed(1);
         if ($("resBestScore")) $("resBestScore").textContent = game.bestScore.toFixed(1);
@@ -1670,6 +1758,20 @@
 
         renderRoundBreakdown();
         showPanel("resultPanel");
+
+        if (!game.matchSubmitted) {
+          game.matchSubmitted = true;
+          await postRankingEvent({
+            event: "match_finished",
+            nickname,
+            score: game.totalScore
+          });
+          setTimeout(() => {
+            fetchOnlineRanking();
+          }, 900);
+        } else {
+          fetchOnlineRanking();
+        }
       }
 
       function updateCamera(dt, g) {
